@@ -1,0 +1,60 @@
+package Modell;
+// TODO siehe Kleidung
+public class Buchung {
+    // Primary Key
+    private int vatID;
+    private int taenzerID;
+
+    private int kleidID;
+    private boolean teilDesTeams;
+    private double gebuehr;
+
+    public int getVatID() {
+        return vatID;
+    }
+
+    public void setVatID(int vatID) {
+        this.vatID = vatID;
+    }
+
+    public int getTaenzerID() {
+        return taenzerID;
+    }
+
+    public void setTaenzerID(int taenzerID) {
+        this.taenzerID = taenzerID;
+    }
+
+    public int getKleidID() {
+        return kleidID;
+    }
+
+    public void setKleidID(int kleidID) {
+        this.kleidID = kleidID;
+    }
+
+    public boolean isTeilDesTeams() {
+        return teilDesTeams;
+    }
+
+    public void setTeilDesTeams(boolean teilDesTeams) {
+        this.teilDesTeams = teilDesTeams;
+    }
+
+    public double getGebuehr() {
+        return gebuehr;
+    }
+
+    public void setGebuehr(double gebuehr) {
+        this.gebuehr = gebuehr;
+    }
+
+    // Konstruktor
+    public Buchung(int vatID, int taenzerID, int kleidID, boolean teilDesTeams, double gebuehr) {
+        this.vatID = vatID;
+        this.taenzerID = taenzerID;
+        this.kleidID = kleidID;
+        this.teilDesTeams = teilDesTeams;
+        this.gebuehr = gebuehr;
+    }
+}

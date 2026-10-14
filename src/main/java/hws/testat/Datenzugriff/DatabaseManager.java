@@ -1,4 +1,4 @@
-package hws.testat.db;
+package hws.testat.Datenzugriff;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -19,6 +19,9 @@ import java.sql.SQLException;
         /**
          * Получение подключения к локальной дисковой БД
          */
+
+        // TODO хотим ли мы делать 1 подключение на запуск
+        //  или же каждый запрос будет создавать микро-соединение
         public static Connection getConnection() throws SQLException {
             return DriverManager.getConnection(FILE_URL, USER, PASSWORD);
         }
