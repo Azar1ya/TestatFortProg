@@ -1,6 +1,6 @@
 package org.example;
 
-import hws.testat.db.DatabaseManager;
+import hws.testat.Datenzugriff.DatabaseManager;
 
 import java.sql.SQLException;
 
