@@ -12,6 +12,7 @@ target/
 *.iws
 *.iml
 *.ipr
+.idea/sqldialects.xml
 
 ### Eclipse ###
 .apt_generated
