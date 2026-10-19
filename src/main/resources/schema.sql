@@ -35,8 +35,8 @@ create table Buchungen
 (
     VAT_ID       int references Veranstaltungen (VAT_ID),
     Taenzer_ID   int references Taenzer (Taenzer_ID),
-    Kleid_ID     int references Kleidung (Kleid_ID),
-    TeilDesTeams boolean        not null,
-    Gebuehr      decimal(10, 2) not null,
+    Kleid_ID     int references Kleidung (Kleid_ID) not null,
+    TeilDesTeams boolean                            not null,
+    Gebuehr      decimal(10, 2)                     not null,
     primary key (VAT_ID, Taenzer_ID)
 );

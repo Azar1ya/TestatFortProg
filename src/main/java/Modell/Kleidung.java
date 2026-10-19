@@ -90,4 +90,12 @@ public class Kleidung {
         this.kleidungsart = kleidungsart;
         this.gruppenKostuem = gruppenKostuem;
     }
+
+    public Kleidung(String beschreibung, String groesse, String geschlecht, String kleidungsart, boolean gruppenKostuem) {
+        this.beschreibung = beschreibung;
+        this.groesse = groesse;
+        this.geschlecht = geschlecht;
+        this.kleidungsart = kleidungsart;
+        this.gruppenKostuem = gruppenKostuem;
+    }
 }
