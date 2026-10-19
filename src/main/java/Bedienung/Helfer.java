@@ -27,4 +27,17 @@ public class Helfer {
             }
         }
     }
+
+    public String waehleAusListe(String text, String[] auswahl){
+        System.out.println(text);
+        while(true){
+            int wahl = intEingeben(sc);
+            if (wahl > 0 && wahl <= auswahl.length - 1) {
+                return auswahl[wahl];
+            }
+            else {
+                System.out.println(text);
+            }
+        }
+    }
 }
