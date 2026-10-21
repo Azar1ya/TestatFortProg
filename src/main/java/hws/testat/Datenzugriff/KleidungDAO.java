@@ -25,4 +25,17 @@ public class KleidungDAO {
             pstmt.executeUpdate();
         }
     }
+
+    public void updateVerfuegbarkeit(Connection connection, Long kleidId, boolean verfuegbar) throws SQLException {
+        String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setBoolean(1, verfuegbar);
+            pstmt.setLong(2, kleidId);
+
+            pstmt.executeUpdate();
+        }
+    }
+
+
 }

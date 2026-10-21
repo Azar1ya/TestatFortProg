@@ -3,7 +3,6 @@ package Bedienung;
 import Fachlogik.Kleidungsservice;
 import Modell.Kleidung;
 
-import java.util.Arrays;
 import java.util.Scanner;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
@@ -11,10 +10,10 @@ import java.util.Scanner;
 public class KonsolenMenu {
     Scanner sc = new Scanner(System.in);
 
-    private Helfer helfer;
+    private HelferMenu helferMenu;
     private Kleidungsservice kleidungsservice;
-    public KonsolenMenu(Helfer helfer, Kleidungsservice kleidungsservice) {
-        this.helfer = helfer;
+    public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice) {
+        this.helferMenu = helferMenu;
         this.kleidungsservice = kleidungsservice;
     }
 
@@ -25,25 +24,25 @@ public class KonsolenMenu {
         String beschreibung = sc.nextLine();
 
         String[] groessen = {"", "XS", "S", "M", "L", "XL"};
-        String groesse = helfer.waehleAusListe("Bitte wählen Sie eine Größe aus:" +
+        String groesse = helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:" +
                 "\n1: XS  |  2: S  |  3: M  |  4: L  |  5: XL", groessen);
 
         String[] geschlechte = {"", "w", "m"};
-        String geschlecht = helfer.waehleAusListe("Bitte wählen Sie das Geschlecht aus:" +
+        String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:" +
                 "\n1: Weiblich  |  2: Männlich", geschlechte);
 
         String[] kleidungsarten = {"", "Std", "Lat"};
-        String kleidungsart = helfer.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:" +
+        String kleidungsart = helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:" +
                 "\n1: Standard  |  2: Latina", kleidungsarten);
 
-        boolean obGruppenkostuem = helfer.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?" +
+        boolean obGruppenkostuem = helferMenu.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?" +
                 "\n1: Ja  |  2: Nein");
 
         System.out.println("Sie erfassen folgendes Kleidungsstück:" +
                 "\nBeschreibung: " + beschreibung + ". Größe: " + groesse +
                 ". Geschlecht: " + geschlecht + ". Kleidungsart: " + kleidungsart +
                 ". Ein Gruppenkostüm: " + obGruppenkostuem);
-        boolean speichern = helfer.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?" +
+        boolean speichern = helferMenu.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?" +
                 "\n1. Ja  |  2: Nein");
         if (speichern) {
             Kleidung kleid = new Kleidung(beschreibung, groesse, geschlecht, kleidungsart, obGruppenkostuem);
