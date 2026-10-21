@@ -1,6 +1,6 @@
 package Bedienung;
 
-import Fachlogik.GueltigkeitException;
+import Exception.GueltigkeitException;
 import Fachlogik.Kleidungsservice;
 import Modell.Kleidung;
 
