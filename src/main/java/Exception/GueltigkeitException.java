@@ -1,4 +1,4 @@
-package Fachlogik;
+package Exception;
 
 // Eigene fachliche Exception für die Unterscheidung von System- und Logikschichten
 public class GueltigkeitException extends IllegalArgumentException {
