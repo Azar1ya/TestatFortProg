@@ -13,6 +13,7 @@ public class KonsolenMenu {
 
     private Helfer helfer;
     private Kleidungsservice kleidungsservice;
+
     public KonsolenMenu(Helfer helfer, Kleidungsservice kleidungsservice) {
         this.helfer = helfer;
         this.kleidungsservice = kleidungsservice;
