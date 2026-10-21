@@ -19,8 +19,8 @@ public class Kleidungsservice {
             try (Connection conn = DatabaseManager.getConnection()) {
                 kleidungDAO.insertKleidung(conn, kleidung);
             }
-            catch (SQLException ex) {
-                throw  new RuntimeException("Fehler beim Speichern der Kleidung.", ex);
+            catch (SQLException fehler) {
+                throw  new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
             }
         }
         else {
