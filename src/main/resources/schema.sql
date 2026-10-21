@@ -1,5 +1,8 @@
 -- Löschung, falls Tabellen vorhanden
-drop table if exists Buchung, Kleidung, Taenzer, Veranstaltungen;
+DROP TABLE IF EXISTS Buchungen CASCADE;
+DROP TABLE IF EXISTS Kleidung CASCADE;
+DROP TABLE IF EXISTS Taenzer CASCADE;
+DROP TABLE IF EXISTS Veranstaltungen CASCADE;
 
 -- Erstellung der Tabellen
 create table Veranstaltungen

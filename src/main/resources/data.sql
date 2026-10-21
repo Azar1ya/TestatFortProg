@@ -1,4 +1,4 @@
--- Befüllung der Tabellen
+-- Befüllung     der Tabellen
 insert into Veranstaltungen (VAT_Name, Datum)
 values ('Landesmeisterschaft Niedersachsen', '2026-11-09'),
        ('Winterfest Hannover Eröffnung', '2026-12-20'),
@@ -31,14 +31,3 @@ values ('Aurora', 'M', 'w', 'Std', false),         -- женские
        ('Lilie-Formation', 'M', 'm', 'Lat', true),
        ('Lilie-Formation', 'L', 'm', 'Lat', true);
 
-insert into Buchungen (VAT_ID, Taenzer_ID,
-                       Kleid_ID, TeilDesTeams, Gebuehr)
-values (1, 1, 1, false, 50.00),
-       (2, 4, 5, false, 50.00),
-       (4, 2, 7, true, 0.00),
-       (4, 6, 10, true, 0.00),
-       (5, 3, 3, false, 50.00);
-
-update Kleidung
-set Verfuegbarkeit = false
-where Kleid_ID in (1, 3, 5, 7, 10);

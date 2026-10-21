@@ -33,32 +33,23 @@ public class KleidungDAO {
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setBoolean(1, verfuegbar);
             pstmt.setInt(2, kleidId);
-
             pstmt.executeUpdate();
         }
     }
 
-
-    public Kleidung findeKleidungNachId(Connection connection, int kleidId) throws SQLException {
+    public Kleidung findeKleidungNachId(Connection conn, int kleidId) throws SQLException {
         String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
-
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, kleidId);
-
             try (ResultSet rs = pstmt.executeQuery()) {
                 if (rs.next()) {
-                    return new Kleidung(
-                            rs.getInt("Kleid_ID"),
-                            rs.getString("Beschreibung"),
-                            rs.getBoolean("Verfuegbarkeit"),
-                            rs.getString("Groesse"),
-                            rs.getString("Geschlecht"),
-                            rs.getString("Kleidungsart"),
-                            rs.getBoolean("Gruppenkostuem")
-                    );
+                    Kleidung kleidung = new Kleidung();
+                    kleidung.setKleidID(rs.getInt("Kleid_ID"));
+                    kleidung.setVerfuegbarkeit(rs.getBoolean("Verfuegbarkeit"));
+                    return kleidung;
                 }
             }
         }
-        return null; // Если платье не найдено
+        return null; // Wenn das Kleid nicht gefunden
     }
 }

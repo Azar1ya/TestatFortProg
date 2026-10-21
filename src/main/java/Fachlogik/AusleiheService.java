@@ -1,6 +1,7 @@
 package Fachlogik;
 
 import Exception.KleidNichtVerfuegbarException;
+import Exception.BuchungBereitsVorhandenException;
 import Modell.Buchung;
 import Modell.Kleidung;
 import hws.testat.Datenzugriff.DatabaseManager;
@@ -28,16 +29,11 @@ public class AusleiheService {
      * @param teilDesTeams Buchungskennzeichen für das Team (true = 0€, false = 50€)
      */
 
-    public void leiheKleidungAus(int vatId, int taenzerId, int kleidId, boolean teilDesTeams)
-            throws KleidNichtVerfuegbarException, SQLException {
+    public void leiheKleidungAus(Connection conn, int vatId, int taenzerId, int kleidId, boolean teilDesTeams)
+            throws KleidNichtVerfuegbarException, BuchungBereitsVorhandenException, SQLException {
 
-        // Verbindung zu H2 öffnen
-        try (Connection conn = DatabaseManager.getConnection()) {
-            // 1. BEGINN DER TRANSAKTION: Automatisches Speichern deaktivieren
             conn.setAutoCommit(false);
             try {
-                // 2. Шаг проверки: получаем платье и проверяем флаг verfuegbarkeit
-                // (Используем метод поиска из вашего KleidungDAO)
                 Kleidung kleidung = kleidungDAO.findeKleidungNachId(conn, kleidId);
 
                 if (kleidung == null) {
@@ -48,7 +44,6 @@ public class AusleiheService {
                     throw new KleidNichtVerfuegbarException("Das Kleidungsstück mit ID " + kleidId + " ist bereits ausgeliehen!");
                 }
 
-                // 3. Расчет сбора (50 € для личного заказа, 0 € для команд)
                 double gebuehr = teilDesTeams ? 0.0 : 50.0;
 
                 // 4. ШАГ ЗАПИСИ 1: Создаем объект Buchung и заполняем данные
@@ -59,27 +54,23 @@ public class AusleiheService {
                 buchung.setTeilDesTeams(teilDesTeams);
                 buchung.setGebuehr(BigDecimal.valueOf(gebuehr));
 
-// Вызываем DAO, передавая созданный объект Buchung
                 buchungDAO.insertBuchung(conn, buchung);
-
-                // 5. ШАГ ЗАПИСИ 2: Обновляем статус платья (Verfuegbarkeit = false)
                 kleidungDAO.updateVerfuegbarkeit(conn, kleidId, false);
-
-                // 6. Успешное завершение — фиксируем оба шага в БД
                 conn.commit();
 
-            } catch (Exception e) {
-                // В случае ЛЮБОЙ ошибки или исключения делаем откат (Rollback)
-                conn.rollback();
 
-                // Передаем исключение наверх (в консоль или тест)
+            } catch (SQLException e) {
+                    // 23505 - это стандартный код ошибки H2 для нарушения уникальности (Unique/Primary Key Violation)
+                    conn.rollback();
+                    if ("23505".equals(e.getSQLState())) {
+                        throw new BuchungBereitsVorhandenException("Этот танцор уже имеет бронирование на данное мероприятие!"
+                        );
+                    }
                 throw e;
-            } finally {
-                // Возвращаем дефолтный авто-коммит перед закрытием соединения
-                conn.setAutoCommit(true);
+                } catch (Exception e) {
+                    // В случае ЛЮБОЙ ошибки или исключения делаем откат (Rollback)
+                    conn.rollback();
+                    throw e;
+                }
             }
         }
-
-
-    }
-}
