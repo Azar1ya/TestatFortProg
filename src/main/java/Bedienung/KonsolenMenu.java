@@ -6,6 +6,8 @@ import Modell.Kleidung;
 import java.util.Arrays;
 import java.util.Scanner;
 
+// TODO automatische Erstellung von DB und Verbindung zu dieser
+
 public class KonsolenMenu {
     Scanner sc = new Scanner(System.in);
 

@@ -6,7 +6,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
-// TODO automatische Erstellung von DB und Verbindung zu dieser
 public class KleidungDAO {
     public KleidungDAO() {
     }
@@ -15,6 +14,7 @@ public class KleidungDAO {
         String sql = "INSERT INTO Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem) " +
                 "VALUES (?, ?, ?, ?, ?)";
 
+        // Verwendung von try-with-resources
         try (PreparedStatement pstmt = connection.prepareStatement(sql)){
             pstmt.setString(1, k.getBeschreibung());
             pstmt.setString(2, k.getGroesse());
