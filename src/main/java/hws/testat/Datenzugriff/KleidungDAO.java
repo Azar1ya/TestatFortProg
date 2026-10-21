@@ -8,6 +8,9 @@ import java.sql.SQLException;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
 public class KleidungDAO {
+    public KleidungDAO() {
+    }
+
     public void insertKleidung(Connection connection, Kleidung k) throws SQLException {
         String sql = "INSERT INTO Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem) " +
                 "VALUES (?, ?, ?, ?, ?)";

@@ -1,54 +1,62 @@
 package Bedienung;
 
+import Fachlogik.Kleidungsservice;
 import Modell.Kleidung;
 
+import java.util.Arrays;
 import java.util.Scanner;
 
 public class KonsolenMenu {
+    Scanner sc = new Scanner(System.in);
+
     private Helfer helfer;
-    public KonsolenMenu(Helfer helfer) {
+    private Kleidungsservice kleidungsservice;
+    public KonsolenMenu(Helfer helfer, Kleidungsservice kleidungsservice) {
         this.helfer = helfer;
+        this.kleidungsservice = kleidungsservice;
     }
 
     public void manuellKleidungRegistrieren (){
-        Scanner sc = new Scanner(System.in);
         System.out.println("Hiermit können Sie neues Kleidungsstück registrieren.");
 
         System.out.println("Bitte fügen Sie eine Beschreibung dem Kleidungsstück hinzu:");
         String beschreibung = sc.nextLine();
 
-        System.out.println("Bitte wählen Sie eine Größe aus:" +
-                "\n1: XS  |  2: S  |  3: M  |  4: L  |  5: XL");
         String[] groessen = {"", "XS", "S", "M", "L", "XL"};
-        String groesse = "";
+        String groesse = helfer.waehleAusListe("Bitte wählen Sie eine Größe aus:" +
+                "\n1: XS  |  2: S  |  3: M  |  4: L  |  5: XL", groessen);
 
-        while(true){
-            int wahl = helfer.intEingeben(sc);
-            if (wahl >= 1 && wahl <= 5) {
-                groesse = groessen[wahl];
-                break;
-            }
-            else {
-                System.out.println("Bitte wählen Sie eine der dargestellten Größen:" +
-                        "\n1: XS  |  2: S  |  3: M  |  4: L  |  5: XL");
+        String[] geschlechte = {"", "w", "m"};
+        String geschlecht = helfer.waehleAusListe("Bitte wählen Sie das Geschlecht aus:" +
+                "\n1: Weiblich  |  2: Männlich", geschlechte);
+
+        String[] kleidungsarten = {"", "Std", "Lat"};
+        String kleidungsart = helfer.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:" +
+                "\n1: Standard  |  2: Latina", kleidungsarten);
+
+        boolean obGruppenkostuem = helfer.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?" +
+                "\n1: Ja  |  2: Nein");
+
+        System.out.println("Sie erfassen folgendes Kleidungsstück:" +
+                "\nBeschreibung: " + beschreibung + ". Größe: " + groesse +
+                ". Geschlecht: " + geschlecht + ". Kleidungsart: " + kleidungsart +
+                ". Ein Gruppenkostüm: " + obGruppenkostuem);
+        boolean speichern = helfer.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?" +
+                "\n1. Ja  |  2: Nein");
+        if (speichern) {
+            Kleidung kleid = new Kleidung(beschreibung, groesse, geschlecht, kleidungsart, obGruppenkostuem);
+            try{
+                kleidungsservice.registriereKleidung(kleid);
+                System.out.println("Das Kleidungsstück wurde erfolgreich gespeichert.");
+            } catch (IllegalArgumentException fehler){
+                System.out.println("Eingabefehler: " + fehler.getMessage());
+            } catch (RuntimeException fehler) {
+                fehler.printStackTrace();
+                System.out.println("Systemfehler: " + fehler.getMessage());
             }
         }
-
-        System.out.println("Bitte wählen Sie das Geschlecht aus:" +
-                "\n1: Weiblich  |  2: Männlich");
-        String[] geschlechte = {"", "w", "m"};
-        String geschlecht = "";
-
-        while(true){
-            int wahl = helfer.intEingeben(sc);
-            if (wahl >= 1 && wahl <= 2) {
-                geschlecht = geschlechte[wahl];
-                break;
-            }
-            else {
-                System.out.println("Bitte wählen Sie das Geschlecht aus:" +
-                        "\n1: Weiblich  |  2: Männlich");
-            }
+        else {
+            System.out.println("Das Kleidungsstück wurde nicht gespeichert.");
         }
     }
 }

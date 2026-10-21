@@ -1,18 +1,24 @@
 package org.example;
 
-import hws.testat.Datenzugriff.DatabaseManager;
+import Bedienung.Helfer;
+import Bedienung.KonsolenMenu;
+import Fachlogik.Kleidungsservice;
+import hws.testat.Datenzugriff.KleidungDAO;
 
-import java.sql.SQLException;
-
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
-    static void main(String[] args) throws SQLException {
+    private Helfer helfer;
+    private KleidungDAO kleidungDAO;
+    private Kleidungsservice kleidungsservice;
+    private KonsolenMenu konsolenMenu;
 
-        DatabaseManager.getConnection();
+    public Main() {
+        this.helfer = new Helfer();
+        this.kleidungDAO = new KleidungDAO();
+        this.kleidungsservice = new Kleidungsservice(kleidungDAO);
+        this.konsolenMenu = new KonsolenMenu(helfer, kleidungsservice);
+    }
 
-        //Test V.2
-
-
+    void main(String[] args) {
+        konsolenMenu.manuellKleidungRegistrieren();
     }
 }

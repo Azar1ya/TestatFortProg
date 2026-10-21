@@ -36,8 +36,18 @@ public class Helfer {
                 return auswahl[wahl];
             }
             else {
-                System.out.println(text);
+                System.out.println("Die Eingabe liegt außerhalb des gekennzeichneten Bereichs. " + text);
             }
+        }
+    }
+
+    public boolean frageJaNein(String text) {
+        System.out.println(text);
+        while (true) {
+            int wahl = intEingeben(sc);
+            if (wahl == 1) return true;
+            if (wahl == 2) return false;
+            System.out.println("Ungültige Eingabe. Bitte geben Sie eine 1 für Ja und 2 für Nein ein.");
         }
     }
 }
