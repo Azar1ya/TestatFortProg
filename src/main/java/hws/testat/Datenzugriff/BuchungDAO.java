@@ -2,7 +2,6 @@ package hws.testat.Datenzugriff;
 
 import Modell.Buchung;
 
-import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -12,15 +11,15 @@ public class BuchungDAO {
     public BuchungDAO(){
     }
 
-    public void insertBuchung(Connection connection, Long vatId, Long taenzerId, Long kleidId, boolean teilDesTeams, BigDecimal gebuehr) throws SQLException {
+    public void insertBuchung(Connection connection, Buchung b) throws SQLException {
         String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setLong(1, vatId);
-            pstmt.setLong(2, taenzerId);
-            pstmt.setLong(3, kleidId);
-            pstmt.setBoolean(4, teilDesTeams);
-            pstmt.setBigDecimal(5, gebuehr);
+            pstmt.setLong(1, b.getVatID());
+            pstmt.setLong(2, b.getTaenzerID());
+            pstmt.setLong(3, b.getKleidID());
+            pstmt.setBoolean(4, b.isTeilDesTeams());
+            pstmt.setBigDecimal(5, b.getGebuehr());
 
             pstmt.executeUpdate();
         }

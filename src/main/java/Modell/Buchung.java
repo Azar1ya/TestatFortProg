@@ -1,4 +1,7 @@
 package Modell;
+
+import java.math.BigDecimal;
+
 // TODO siehe Kleidung
 public class Buchung {
     // Primary Key
@@ -7,7 +10,7 @@ public class Buchung {
 
     private int kleidID;
     private boolean teilDesTeams;
-    private double gebuehr;
+    private BigDecimal gebuehr;
 
     public int getVatID() {
         return vatID;
@@ -41,16 +44,16 @@ public class Buchung {
         this.teilDesTeams = teilDesTeams;
     }
 
-    public double getGebuehr() {
+    public BigDecimal getGebuehr() {
         return gebuehr;
     }
 
-    public void setGebuehr(double gebuehr) {
+    public void setGebuehr(BigDecimal gebuehr) {
         this.gebuehr = gebuehr;
     }
 
     // Konstruktor
-    public Buchung(int vatID, int taenzerID, int kleidID, boolean teilDesTeams, double gebuehr) {
+    public Buchung(int vatID, int taenzerID, int kleidID, boolean teilDesTeams, BigDecimal gebuehr) {
         this.vatID = vatID;
         this.taenzerID = taenzerID;
         this.kleidID = kleidID;

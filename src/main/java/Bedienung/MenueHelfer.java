@@ -3,7 +3,7 @@ package Bedienung;
 import java.util.Scanner;
 import java.util.InputMismatchException;
 
-public class HelferMenu {
+public class MenueHelfer {
     // Man muss den Scanner in dem Fall nicht schließen
     // Java Virtual Machine (JVM) schließt dieses beim Beenden von Programm automatisch
     Scanner sc = new Scanner(System.in);

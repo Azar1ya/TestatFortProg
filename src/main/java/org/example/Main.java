@@ -1,18 +1,18 @@
 package org.example;
 
-import Bedienung.HelferMenu;
+import Bedienung.MenueHelfer;
 import Bedienung.KonsolenMenu;
 import Fachlogik.Kleidungsservice;
 import hws.testat.Datenzugriff.KleidungDAO;
 
 public class Main {
-    private HelferMenu menueHelfer;
+    private MenueHelfer menueHelfer;
     private KleidungDAO kleidungDAO;
     private Kleidungsservice kleidungsservice;
     private KonsolenMenu konsolenMenu;
 
     public Main() {
-        this.menueHelfer = new HelferMenu();
+        this.menueHelfer = new MenueHelfer();
         this.kleidungDAO = new KleidungDAO();
         this.kleidungsservice = new Kleidungsservice(kleidungDAO);
         this.konsolenMenu = new KonsolenMenu(menueHelfer, kleidungsservice);

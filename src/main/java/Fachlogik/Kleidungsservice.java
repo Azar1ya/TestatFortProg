@@ -1,13 +1,12 @@
 package Fachlogik;
-
 import Modell.Kleidung;
 import hws.testat.Datenzugriff.DatabaseManager;
 import hws.testat.Datenzugriff.KleidungDAO;
 
 import java.sql.Connection;
 import java.sql.SQLException;
-
 public class Kleidungsservice {
+
     private KleidungDAO kleidungDAO;
     public Kleidungsservice(KleidungDAO kleidungDAO) {
         this.kleidungDAO = kleidungDAO;
@@ -20,11 +19,14 @@ public class Kleidungsservice {
                 kleidungDAO.insertKleidung(conn, kleidung);
             }
             catch (SQLException fehler) {
-                throw  new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
+                throw new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
             }
         }
+
         else {
             throw new IllegalArgumentException("Die Beschreibung darf nicht leer sein!");
         }
+
     }
-}
+
+} 

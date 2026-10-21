@@ -26,16 +26,38 @@ public class KleidungDAO {
         }
     }
 
-    public void updateVerfuegbarkeit(Connection connection, Long kleidId, boolean verfuegbar) throws SQLException {
+    public void updateVerfuegbarkeit(Connection connection, Kleidung k) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setBoolean(1, verfuegbar);
-            pstmt.setLong(2, kleidId);
+            pstmt.setBoolean(1, k.isVerfuegbarkeit());
+            pstmt.setLong(2, k.getKleidID());
 
             pstmt.executeUpdate();
         }
     }
 
+    // --- ДОБАВЛЕННЫЙ МЕТОД ---
+    public Kleidung findeKleidungNachId(Connection connection, int kleidId) throws SQLException {
+        String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
 
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
+            pstmt.setInt(1, kleidId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    return new Kleidung(
+                            rs.getInt("Kleid_ID"),
+                            rs.getString("Beschreibung"),
+                            rs.getBoolean("Verfuegbarkeit"),
+                            rs.getString("Groesse"),
+                            rs.getString("Geschlecht"),
+                            rs.getString("Kleidungsart"),
+                            rs.getBoolean("Gruppenkostuem")
+                    );
+                }
+            }
+        }
+        return null; // Если платье не найдено
+    }
 }
