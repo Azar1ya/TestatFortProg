@@ -3,6 +3,10 @@ package hws.testat.Datenzugriff;
 import Modell.Kleidung;
 import org.jetbrains.annotations.NotNull;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,17 +31,31 @@ public class KleidungDAO {
         }
     }
 
-    public void updateVerfuegbarkeit(@NotNull Connection connection, Long kleidId, boolean verfuegbar) throws SQLException {
+    public void updateVerfuegbarkeit(@NotNull Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
             pstmt.setBoolean(1, verfuegbar);
-            pstmt.setLong(2, kleidId);
-
+            pstmt.setInt(2, kleidId);
             pstmt.executeUpdate();
         }
     }
 
+    public Kleidung findeKleidungNachId(Connection conn, int kleidId) throws SQLException {
+        String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, kleidId);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Kleidung kleidung = new Kleidung();
+                    kleidung.setKleidID(rs.getInt("Kleid_ID"));
+                    kleidung.setVerfuegbarkeit(rs.getBoolean("Verfuegbarkeit"));
+                    return kleidung;
+                }
+            }
+        }
+        return null; // Wenn das Kleid nicht gefunden
+    }
     public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
         List<Kleidung> kleidung = new ArrayList<>();
 

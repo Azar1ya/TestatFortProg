@@ -8,10 +8,10 @@ import java.sql.SQLException;
 
         // Локальное подключение: БД сохранится в файл ./data/testatdb.mv.db
         // DB_CLOSE_DELAY=-1 нужен, чтобы база не закрывалась мгновенно при чистке соединений
-        private static final String FILE_URL = "jdbc:h2:./data/testatdb;AUTO_SERVER=TRUE";
+        private static final String FILE_URL = "jdbc:h2:./data/testatdb;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1";
 
         // In-memory URL для быстрого использования в тестах
-        private static final String MEMORY_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;AUTO_SERVER=TRUE";
+        private static final String MEMORY_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;";
 
         private static final String USER = "sa";
         private static final String PASSWORD = "1234";
