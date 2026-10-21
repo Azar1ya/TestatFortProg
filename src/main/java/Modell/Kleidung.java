@@ -4,7 +4,6 @@ package Modell;
 // Проговорить, что да как (надо ли указывать статус платья
 // или просто отфильтровывать уже занятые и т.д.)
 
-// Пустые конструкторы делать?
 public class Kleidung {
     private int kleidID;
     private String beschreibung;
@@ -105,4 +104,7 @@ public class Kleidung {
         this.kleidungsart = kleidungsart;
         this.gruppenKostuem = gruppenKostuem;
     }
+    public Kleidung() {
+    }
+
 }
