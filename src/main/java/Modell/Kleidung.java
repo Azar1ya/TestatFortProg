@@ -14,6 +14,13 @@ public class Kleidung {
     private String kleidungsart;
     private boolean gruppenKostuem;
 
+    @Override
+    public String toString() {
+        return "\nBeschreibung: " + beschreibung + "\nGröße: " + groesse +
+                "\nGeschlecht: " + geschlecht + "\nKleidungsart: " + kleidungsart +
+                "\nEin Gruppenkostüm: " + gruppenKostuem;
+    }
+
     public int getKleidID() {
         return kleidID;
     }
