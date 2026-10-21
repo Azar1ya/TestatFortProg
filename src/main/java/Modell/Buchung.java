@@ -60,4 +60,8 @@ public class Buchung {
         this.teilDesTeams = teilDesTeams;
         this.gebuehr = gebuehr;
     }
+
+    // Leer Konstruktor
+    public Buchung() {
+    }
 }

@@ -4,6 +4,7 @@ import Modell.Kleidung;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 
 public class KleidungDAO {
@@ -26,18 +27,18 @@ public class KleidungDAO {
         }
     }
 
-    public void updateVerfuegbarkeit(Connection connection, Kleidung k) throws SQLException {
+    public void updateVerfuegbarkeit(Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setBoolean(1, k.isVerfuegbarkeit());
-            pstmt.setLong(2, k.getKleidID());
+            pstmt.setBoolean(1, verfuegbar);
+            pstmt.setInt(2, kleidId);
 
             pstmt.executeUpdate();
         }
     }
 
-    // --- ДОБАВЛЕННЫЙ МЕТОД ---
+
     public Kleidung findeKleidungNachId(Connection connection, int kleidId) throws SQLException {
         String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
 
