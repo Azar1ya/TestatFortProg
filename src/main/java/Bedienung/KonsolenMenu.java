@@ -1,17 +1,19 @@
 package Bedienung;
 
+import Fachlogik.GueltigkeitException;
 import Fachlogik.Kleidungsservice;
 import Modell.Kleidung;
-
-import java.util.Scanner;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
 
 public class KonsolenMenu {
-    Scanner sc = new Scanner(System.in);
 
-    private HelferMenu helferMenu;
-    private Kleidungsservice kleidungsservice;
+    private final HelferMenu helferMenu;
+    private final Kleidungsservice kleidungsservice;
+
+    private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
+    private static final String[] GESCHLECHTE = {"Weiblich", "Männlich"};
+    private static final String[] KLEIDUNGSARTEN = {"Std (Standard)", "Lat (Latina)"};
 
     public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice) {
         this.helferMenu = helferMenu;
@@ -21,39 +23,28 @@ public class KonsolenMenu {
     public void manuellKleidungRegistrieren (){
         System.out.println("Hiermit können Sie neues Kleidungsstück registrieren.");
 
-        System.out.println("Bitte fügen Sie eine Beschreibung dem Kleidungsstück hinzu:");
-        String beschreibung = sc.nextLine();
+        String beschreibung = helferMenu.textEingeben("Bitte fügen Sie eine Beschreibung dem Kleidungsstück hinzu:");
 
-        String[] groessen = {"", "XS", "S", "M", "L", "XL"};
-        String groesse = helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:" +
-                "\n1: XS  |  2: S  |  3: M  |  4: L  |  5: XL", groessen);
+        String groesse = helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:", GROESSEN);
 
-        String[] geschlechte = {"", "w", "m"};
-        String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:" +
-                "\n1: Weiblich  |  2: Männlich", geschlechte);
+        String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:", GESCHLECHTE);
 
-        String[] kleidungsarten = {"", "Std", "Lat"};
-        String kleidungsart = helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:" +
-                "\n1: Standard  |  2: Latina", kleidungsarten);
+        String kleidungsart = helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:", KLEIDUNGSARTEN);
 
-        boolean obGruppenkostuem = helferMenu.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?" +
-                "\n1: Ja  |  2: Nein");
+        boolean obGruppenkostuem = helferMenu.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?");
 
-        System.out.println("Sie erfassen folgendes Kleidungsstück:" +
-                "\nBeschreibung: " + beschreibung + ". Größe: " + groesse +
-                ". Geschlecht: " + geschlecht + ". Kleidungsart: " + kleidungsart +
-                ". Ein Gruppenkostüm: " + obGruppenkostuem);
-        boolean speichern = helferMenu.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?" +
-                "\n1. Ja  |  2: Nein");
+        Kleidung kleid = new Kleidung(beschreibung, groesse, geschlecht, kleidungsart, obGruppenkostuem);
+
+        System.out.println("Sie erfassen folgendes Kleidungsstück:" + kleid);
+
+        boolean speichern = helferMenu.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?");
         if (speichern) {
-            Kleidung kleid = new Kleidung(beschreibung, groesse, geschlecht, kleidungsart, obGruppenkostuem);
             try{
                 kleidungsservice.registriereKleidung(kleid);
                 System.out.println("Das Kleidungsstück wurde erfolgreich gespeichert.");
-            } catch (IllegalArgumentException fehler){
+            } catch (GueltigkeitException fehler){
                 System.out.println("Eingabefehler: " + fehler.getMessage());
             } catch (RuntimeException fehler) {
-                fehler.printStackTrace();
                 System.out.println("Systemfehler: " + fehler.getMessage());
             }
         }
