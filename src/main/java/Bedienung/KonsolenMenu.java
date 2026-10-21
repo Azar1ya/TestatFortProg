@@ -1,5 +1,6 @@
 package Bedienung;
 
+import Fachlogik.GueltigkeitException;
 import Fachlogik.Kleidungsservice;
 import Modell.Kleidung;
 
@@ -41,7 +42,7 @@ public class KonsolenMenu {
             try{
                 kleidungsservice.registriereKleidung(kleid);
                 System.out.println("Das Kleidungsstück wurde erfolgreich gespeichert.");
-            } catch (IllegalArgumentException fehler){
+            } catch (GueltigkeitException fehler){
                 System.out.println("Eingabefehler: " + fehler.getMessage());
             } catch (RuntimeException fehler) {
                 System.out.println("Systemfehler: " + fehler.getMessage());
