@@ -1,6 +1,7 @@
 package hws.testat.Datenzugriff;
 
 import Modell.Buchung;
+import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,7 +12,7 @@ public class BuchungDAO {
     public BuchungDAO(){
     }
 
-    public void insertBuchung(Connection connection, Buchung b) throws SQLException {
+    public void insertBuchung(@NotNull Connection connection, Buchung b) throws SQLException {
         String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {

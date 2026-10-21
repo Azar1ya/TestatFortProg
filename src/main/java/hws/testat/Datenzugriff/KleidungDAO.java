@@ -1,6 +1,7 @@
 package hws.testat.Datenzugriff;
 
 import Modell.Kleidung;
+import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -11,7 +12,7 @@ public class KleidungDAO {
     public KleidungDAO() {
     }
 
-    public void insertKleidung(Connection connection, Kleidung k) throws SQLException {
+    public void insertKleidung(@NotNull Connection connection, @NotNull Kleidung k) throws SQLException {
         String sql = "INSERT INTO Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem) " +
                 "VALUES (?, ?, ?, ?, ?)";
 
@@ -27,7 +28,7 @@ public class KleidungDAO {
         }
     }
 
-    public void updateVerfuegbarkeit(Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
+    public void updateVerfuegbarkeit(@NotNull Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
