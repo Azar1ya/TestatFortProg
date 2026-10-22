@@ -1,8 +1,12 @@
 package Bedienung;
 
-import Fachlogik.GueltigkeitException;
+import Exception.GueltigkeitException;
 import Fachlogik.Kleidungsservice;
+import Fachlogik.TaenzerService;
 import Modell.Kleidung;
+import Modell.Taenzer;
+
+import java.util.List;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
 
@@ -10,14 +14,16 @@ public class KonsolenMenu {
 
     private final HelferMenu helferMenu;
     private final Kleidungsservice kleidungsservice;
+    private final TaenzerService taenzerService;
 
     private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
     private static final String[] GESCHLECHTE = {"Weiblich", "Männlich"};
     private static final String[] KLEIDUNGSARTEN = {"Std (Standard)", "Lat (Latina)"};
 
-    public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice) {
+    public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice,  TaenzerService taenzerService) {
         this.helferMenu = helferMenu;
         this.kleidungsservice = kleidungsservice;
+        this.taenzerService = taenzerService;
     }
 
     public void manuellKleidungRegistrieren (){
@@ -50,6 +56,62 @@ public class KonsolenMenu {
         }
         else {
             System.out.println("Das Kleidungsstück wurde nicht gespeichert.");
+        }
+    }
+
+    public void kleidungListeAusgeben () {
+        System.out.println("Folgende Kleidungsstücke sind in der Datenbank registriert:");
+
+        try {
+            List<Kleidung> kleidung = kleidungsservice.kleidungListePruefen();
+
+            // Tabellenkopf drucken
+            System.out.printf("%-5s | %-20s | %-13s | %-5s | %-10s | %-12s | %-5s%n",
+                    "ID", "Beschreibung", "Verfügbarkeit", "Größe", "Geschlecht", "Kleidungsart", "Gruppenkostüm");
+            System.out.println("------------------------------------------------------------------------------------------------");
+
+            // Tabelleninhalt drucken
+            for (Kleidung k : kleidung) {
+                System.out.printf("%-5s | %-20s | %-13s | %-5s | %-10s | %-12s | %-5s%n",
+                        k.getKleidID(),
+                        k.getBeschreibung(),
+                        k.isVerfuegbarkeit(),
+                        k.getGroesse(),
+                        k.getGeschlecht(),
+                        k.getKleidungsart(),
+                        k.isGruppenKostuem());
+            }
+        } catch (GueltigkeitException fehler){
+            System.out.println("Hinweis: " + fehler.getMessage());
+        } catch (RuntimeException fehler) {
+            System.out.println("Systemfehler: " + fehler.getMessage());
+        }
+    }
+
+    public void taenzerListeAusgeben () {
+        System.out.println("Folgende Tänzer sind in der Datenbank registriert:");
+
+        try {
+            List<Taenzer> taenzer = taenzerService.taenzerListePruefen();
+
+            // Tabellenkopf drucken
+            System.out.printf("%-5s | %-15s | %-15s | %-10s | %-27s%n",
+                    "ID", "Vorname", "Nachname", "Geschlecht", "IBAN");
+            System.out.println("------------------------------------------------------------------------------------");
+
+            // Tabelleninhalt drucken
+            for (Taenzer t : taenzer) {
+                System.out.printf("%-5s | %-15s | %-15s | %-10s | %-27s%n",
+                        t.getTaenzerID(),
+                        t.getVorname(),
+                        t.getNachname(),
+                        t.getGeschlecht(),
+                        t.getIban());
+            }
+        } catch (GueltigkeitException fehler){
+            System.out.println("Hinweis: " + fehler.getMessage());
+        } catch (RuntimeException fehler) {
+            System.out.println("Systemfehler: " + fehler.getMessage());
         }
     }
 }

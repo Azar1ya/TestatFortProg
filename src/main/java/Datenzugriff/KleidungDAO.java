@@ -1,4 +1,4 @@
-package hws.testat.Datenzugriff;
+package Datenzugriff;
 
 import Modell.Kleidung;
 import org.jetbrains.annotations.NotNull;
@@ -59,12 +59,10 @@ public class KleidungDAO {
     public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
         List<Kleidung> kleidung = new ArrayList<>();
 
-        String sql = "SELECT Kleid_ID, Beschreibung, " +
-                "Verfuegbarkeit, Groesse, Geschlecht, " +
-                "Kleidungsart, Gruppenkostuem FROM KLEIDUNG";
+        String sql = "SELECT * FROM KLEIDUNG";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql);
-             ResultSet resultSet = pstmt.executeQuery(sql)){
+             ResultSet resultSet = pstmt.executeQuery()){
 
             while (resultSet.next()) {
                 int id = resultSet.getInt("kleid_ID");
