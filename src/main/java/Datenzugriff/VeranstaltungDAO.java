@@ -22,9 +22,9 @@ public class VeranstaltungDAO {
              ResultSet resultSet = pstmt.executeQuery()){
 
             while (resultSet.next()) {
-                int vatID = resultSet.getInt("vatID");
-                String vatName = resultSet.getString("vatName");
-                LocalDate datum = resultSet.getDate("vatDate").toLocalDate();
+                int vatID = resultSet.getInt("vat_ID");
+                String vatName = resultSet.getString("vat_Name");
+                LocalDate datum = resultSet.getDate("Datum").toLocalDate();
 
                 Veranstaltung veranstaltung = new Veranstaltung(vatID, vatName, datum);
 

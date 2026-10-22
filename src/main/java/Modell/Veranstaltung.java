@@ -2,7 +2,16 @@ package Modell;
 // TODO siehe Kleidung
 import java.time.LocalDate;
 
-public class Veranstaltung {
+public class Veranstaltung implements TabellenFormatierbar {
+    @Override
+    public Object[] getSpaltenWerte() {
+        return new Object[] {
+                String.valueOf(vatID),
+                vatName,
+                datum
+        };
+    }
+
     private int vatID;
     private String vatName;
     private LocalDate datum;
@@ -29,6 +38,9 @@ public class Veranstaltung {
 
     public void setDatum(LocalDate datum) {
         this.datum = datum;
+    }
+
+    public Veranstaltung() {
     }
 
     // Konstruktor mit ID

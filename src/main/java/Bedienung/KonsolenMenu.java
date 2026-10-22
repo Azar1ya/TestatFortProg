@@ -1,11 +1,18 @@
 package Bedienung;
 
 import Exception.GueltigkeitException;
+
 import Fachlogik.Kleidungsservice;
 import Fachlogik.TaenzerService;
+import Fachlogik.Veranstaltungsservice;
+import Fachlogik.AusleiheService;
+
 import Modell.Kleidung;
 import Modell.Taenzer;
+import Modell.Veranstaltung;
+import Modell.Buchung;
 
+import java.util.Arrays;
 import java.util.List;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
@@ -15,15 +22,24 @@ public class KonsolenMenu {
     private final HelferMenu helferMenu;
     private final Kleidungsservice kleidungsservice;
     private final TaenzerService taenzerService;
+    private final Veranstaltungsservice veranstaltungsservice;
+    private final AusleiheService ausleiheService;
+
+    private final Veranstaltung veranstaltung;
 
     private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
     private static final String[] GESCHLECHTE = {"Weiblich", "Männlich"};
     private static final String[] KLEIDUNGSARTEN = {"Std (Standard)", "Lat (Latina)"};
 
-    public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice,  TaenzerService taenzerService) {
+    public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice,
+                        TaenzerService taenzerService, Veranstaltungsservice veranstaltungsservice,
+                        AusleiheService ausleiheService, Veranstaltung veranstaltung) {
         this.helferMenu = helferMenu;
         this.kleidungsservice = kleidungsservice;
         this.taenzerService = taenzerService;
+        this.veranstaltungsservice = veranstaltungsservice;
+        this.ausleiheService = ausleiheService;
+        this.veranstaltung = veranstaltung;
     }
 
     public void manuellKleidungRegistrieren (){
@@ -111,6 +127,57 @@ public class KonsolenMenu {
         } catch (GueltigkeitException fehler){
             System.out.println("Hinweis: " + fehler.getMessage());
         } catch (RuntimeException fehler) {
+            System.out.println("Systemfehler: " + fehler.getMessage());
+        }
+    }
+
+    public void veranstaltungenListeAusgeben () {
+        System.out.println("Folgende Veranstaltungen sind in der Datenbank registriert:");
+
+        try {
+            List<Veranstaltung> veranstaltungen = veranstaltungsservice.veranstaltungListePruefen();
+
+            // Tabellenkopf drucken
+            System.out.printf(Arrays.toString(veranstaltung.getSpaltenWerte()));
+            System.out.println("-------------------------------------------------------------");
+
+            // Tabelleninhalt drucken
+            for (Veranstaltung v : veranstaltungen) {
+                System.out.printf(Arrays.toString(v.getSpaltenWerte()));
+
+            }
+        } catch (GueltigkeitException fehler){
+            System.out.println("Hinweis: " + fehler.getMessage());
+        } catch (RuntimeException fehler) {
+            System.out.println("Systemfehler: " + fehler.getMessage());
+        }
+    }
+
+    public void buchungenListeAusgeben () {
+        System.out.println("Folgende Buchungen sind in der Datenbank registriert:");
+
+        try {
+            List<Buchung> buchungen = ausleiheService.buchungenListePruefen();
+
+            // Tabellenkopf drucken
+            System.out.printf("%-6s | %-9s | %-11s | %-14s | %-12s%n",
+                    "Vat_ID", "Tänzer_ID", "Kleidung_ID", "Teil des Teams", "Gebühren");
+            System.out.println("-------------------------------------------------------------");
+
+            // Tabelleninhalt drucken
+            for (Buchung b : buchungen) {
+                System.out.printf("%-6s | %-9s | %-11s | %-14s | %-12s%n",
+                        b.getVatID(),
+                        b.getTaenzerID(),
+                        b.getKleidID(),
+                        b.isTeilDesTeams(),
+                        b.getGebuehr());
+
+            }
+        } catch (GueltigkeitException fehler){
+            System.out.println("Hinweis: " + fehler.getMessage());
+        } catch (RuntimeException fehler) {
+            fehler.printStackTrace();
             System.out.println("Systemfehler: " + fehler.getMessage());
         }
     }
