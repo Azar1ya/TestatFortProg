@@ -8,6 +8,7 @@ import Exception.GueltigkeitException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import Exception.GueltigkeitException;
 
 public class Kleidungsservice {
     private final KleidungDAO kleidungDAO;

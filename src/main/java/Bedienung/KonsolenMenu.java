@@ -1,7 +1,6 @@
 package Bedienung;
 
 import Exception.GueltigkeitException;
-
 import Fachlogik.Kleidungsservice;
 import Fachlogik.TaenzerService;
 import Fachlogik.Veranstaltungsservice;
