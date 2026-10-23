@@ -4,7 +4,13 @@ package Modell;
 // Проговорить, что да как (надо ли указывать статус платья
 // или просто отфильтровывать уже занятые и т.д.)
 
-public class Kleidung {
+public class Kleidung implements TabellenFormatierbar{
+    @Override
+    public Object[] getSpaltenWerte() {
+        return new Object[] {getKleidID(), getBeschreibung(), isVerfuegbarkeit(),
+                getGroesse(), getGeschlecht(), getKleidungsart(), isGruppenKostuem()};
+    }
+
     private int kleidID;
     private String beschreibung;
     private boolean verfuegbarkeit;

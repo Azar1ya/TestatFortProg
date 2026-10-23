@@ -1,4 +1,4 @@
-package hws.testat.Datenzugriff;
+package Datenzugriff;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

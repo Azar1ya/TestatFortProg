@@ -1,10 +1,9 @@
 package Fachlogik;
 
 import Modell.Kleidung;
-import Exception.KleidNichtVerfuegbarException;
-import hws.testat.Datenzugriff.BuchungDAO;
-import hws.testat.Datenzugriff.DatabaseManager;
-import hws.testat.Datenzugriff.KleidungDAO;
+import Datenzugriff.BuchungDAO;
+import Datenzugriff.DatabaseManager;
+import Datenzugriff.KleidungDAO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,4 +1,4 @@
-package hws.testat.Datenzugriff;
+package Datenzugriff;
 
 import Modell.Kleidung;
 import org.jetbrains.annotations.NotNull;
@@ -7,6 +7,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class KleidungDAO {
     public KleidungDAO() {
@@ -53,4 +56,30 @@ public class KleidungDAO {
         }
         return null; // Wenn das Kleid nicht gefunden
     }
+    public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
+        List<Kleidung> kleidung = new ArrayList<>();
+
+        String sql = "SELECT * FROM KLEIDUNG";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql);
+             ResultSet resultSet = pstmt.executeQuery()){
+
+            while (resultSet.next()) {
+                int id = resultSet.getInt("kleid_ID");
+                String beschreibung = resultSet.getString("beschreibung");
+                boolean verfuegbar = resultSet.getBoolean("Verfuegbarkeit");
+                String groesse = resultSet.getString("Groesse");
+                String geschlecht = resultSet.getString("Geschlecht");
+                String kleidungsart = resultSet.getString("Kleidungsart");
+                boolean gruppe = resultSet.getBoolean("Gruppenkostuem");
+
+                Kleidung kleid = new Kleidung(id, beschreibung, verfuegbar, groesse,
+                        geschlecht, kleidungsart, gruppe);
+
+                kleidung.add(kleid);
+            }
+        }
+        return kleidung;
+    }
+
 }

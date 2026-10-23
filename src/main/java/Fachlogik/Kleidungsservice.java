@@ -1,8 +1,9 @@
 package Fachlogik;
 
 import Modell.Kleidung;
-import hws.testat.Datenzugriff.DatabaseManager;
-import hws.testat.Datenzugriff.KleidungDAO;
+import Datenzugriff.DatabaseManager;
+import Datenzugriff.KleidungDAO;
+import Exception.GueltigkeitException;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -53,7 +54,23 @@ public class Kleidungsservice {
             kleidungDAO.insertKleidung(conn, kleidung);
         }
         catch (SQLException fehler) {
-            throw  new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
+            throw new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
+        }
+    }
+
+    public List<Kleidung> kleidungListePruefen() {
+
+        try (Connection conn = DatabaseManager.getConnection()) {
+            List<Kleidung> kleidung = kleidungDAO.ladeAlleKleidung(conn);
+
+            if (kleidung.isEmpty()) {
+                throw new GueltigkeitException("Keine Kleidung gefunden.");
+            }
+
+            return kleidung;
+        }
+        catch (SQLException fehler) {
+            throw new RuntimeException("Fehler beim Laden der Kleidungsliste.", fehler);
         }
     }
 }

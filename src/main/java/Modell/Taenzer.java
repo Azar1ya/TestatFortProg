@@ -1,6 +1,11 @@
 package Modell;
 // TODO siehe Kleidung
-public class Taenzer {
+public class Taenzer implements TabellenFormatierbar{
+    @Override
+    public Object[] getSpaltenWerte() {
+        return new Object[] {getTaenzerID(), getVorname(), getNachname(), getGeschlecht(), getIban()};
+    }
+
     private int taenzerID;
     private String vorname;
     private String nachname;
@@ -62,5 +67,8 @@ public class Taenzer {
         this.nachname = nachname;
         this.geschlecht = geschlecht;
         this.iban = iban;
+    }
+
+    public Taenzer() {
     }
 }
