@@ -12,6 +12,7 @@ import Modell.Taenzer;
 import Modell.Veranstaltung;
 import Modell.Buchung;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
 
@@ -26,6 +27,9 @@ public class KonsolenMenu {
     private final AusleiheService ausleiheService;
 
     private final Veranstaltung veranstaltung;
+    private final Buchung buchung;
+    private final Taenzer taenzer;
+    private final Kleidung kleidung;
 
     private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
     private static final String[] GESCHLECHTE = {"Weiblich", "Männlich"};
@@ -33,13 +37,16 @@ public class KonsolenMenu {
 
     public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice,
                         TaenzerService taenzerService, Veranstaltungsservice veranstaltungsservice,
-                        AusleiheService ausleiheService, Veranstaltung veranstaltung) {
+                        AusleiheService ausleiheService, Veranstaltung veranstaltung, Buchung buchung, Taenzer taenzer, Kleidung kleidung) {
         this.helferMenu = helferMenu;
         this.kleidungsservice = kleidungsservice;
         this.taenzerService = taenzerService;
         this.veranstaltungsservice = veranstaltungsservice;
         this.ausleiheService = ausleiheService;
         this.veranstaltung = veranstaltung;
+        this.buchung = buchung;
+        this.taenzer = taenzer;
+        this.kleidung = kleidung;
     }
 
     public void manuellKleidungRegistrieren (){
@@ -76,109 +83,28 @@ public class KonsolenMenu {
     }
 
     public void kleidungListeAusgeben () {
-        System.out.println("Folgende Kleidungsstücke sind in der Datenbank registriert:");
-
-        try {
-            List<Kleidung> kleidung = kleidungsservice.kleidungListePruefen();
-
-            // Tabellenkopf drucken
-            System.out.printf("%-5s | %-20s | %-13s | %-5s | %-10s | %-12s | %-5s%n",
-                    "ID", "Beschreibung", "Verfügbarkeit", "Größe", "Geschlecht", "Kleidungsart", "Gruppenkostüm");
-            System.out.println("------------------------------------------------------------------------------------------------");
-
-            // Tabelleninhalt drucken
-            for (Kleidung k : kleidung) {
-                System.out.printf("%-5s | %-20s | %-13s | %-5s | %-10s | %-12s | %-5s%n",
-                        k.getKleidID(),
-                        k.getBeschreibung(),
-                        k.isVerfuegbarkeit(),
-                        k.getGroesse(),
-                        k.getGeschlecht(),
-                        k.getKleidungsart(),
-                        k.isGruppenKostuem());
-            }
-        } catch (GueltigkeitException fehler){
-            System.out.println("Hinweis: " + fehler.getMessage());
-        } catch (RuntimeException fehler) {
-            System.out.println("Systemfehler: " + fehler.getMessage());
-        }
+        helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke sind in der Datenbank registriert:",
+                "%-5s | %-20s | %-9s | %-5s | %-10s | %-12s | %-13s%n", new Object[]{"ID", "Beschreibung",
+                        "Verfügbar", "Größe", "Geschlecht", "Kleidungsart", "Gruppenkostüm"},
+                kleidungsservice::kleidungListePruefen);
     }
 
     public void taenzerListeAusgeben () {
-        System.out.println("Folgende Tänzer sind in der Datenbank registriert:");
-
-        try {
-            List<Taenzer> taenzer = taenzerService.taenzerListePruefen();
-
-            // Tabellenkopf drucken
-            System.out.printf("%-5s | %-15s | %-15s | %-10s | %-27s%n",
-                    "ID", "Vorname", "Nachname", "Geschlecht", "IBAN");
-            System.out.println("------------------------------------------------------------------------------------");
-
-            // Tabelleninhalt drucken
-            for (Taenzer t : taenzer) {
-                System.out.printf("%-5s | %-15s | %-15s | %-10s | %-27s%n",
-                        t.getTaenzerID(),
-                        t.getVorname(),
-                        t.getNachname(),
-                        t.getGeschlecht(),
-                        t.getIban());
-            }
-        } catch (GueltigkeitException fehler){
-            System.out.println("Hinweis: " + fehler.getMessage());
-        } catch (RuntimeException fehler) {
-            System.out.println("Systemfehler: " + fehler.getMessage());
-        }
+        helferMenu.ladeUndDruckeTabelle("Folgende Tänzer sind in der Datenbank registriert:",
+                "%-5s | %-15s | %-15s | %-10s | %-27s%n", new Object[]{"ID", "Vorname",
+                        "Nachname", "Geschlecht", "IBAN"},
+                taenzerService::taenzerListePruefen);
     }
 
     public void veranstaltungenListeAusgeben () {
-        System.out.println("Folgende Veranstaltungen sind in der Datenbank registriert:");
-
-        try {
-            List<Veranstaltung> veranstaltungen = veranstaltungsservice.veranstaltungListePruefen();
-
-            // Tabellenkopf drucken
-            System.out.printf(Arrays.toString(veranstaltung.getSpaltenWerte()));
-            System.out.println("-------------------------------------------------------------");
-
-            // Tabelleninhalt drucken
-            for (Veranstaltung v : veranstaltungen) {
-                System.out.printf(Arrays.toString(v.getSpaltenWerte()));
-
-            }
-        } catch (GueltigkeitException fehler){
-            System.out.println("Hinweis: " + fehler.getMessage());
-        } catch (RuntimeException fehler) {
-            System.out.println("Systemfehler: " + fehler.getMessage());
-        }
+        helferMenu.ladeUndDruckeTabelle("Folgende Veranstaltungen sind in der Datenbank registriert:",
+                "%-5s | %-40s | %-10s%n", new Object[]{"ID", "Titel", "Datum"},
+                veranstaltungsservice::veranstaltungListePruefen);
     }
 
     public void buchungenListeAusgeben () {
-        System.out.println("Folgende Buchungen sind in der Datenbank registriert:");
-
-        try {
-            List<Buchung> buchungen = ausleiheService.buchungenListePruefen();
-
-            // Tabellenkopf drucken
-            System.out.printf("%-6s | %-9s | %-11s | %-14s | %-12s%n",
-                    "Vat_ID", "Tänzer_ID", "Kleidung_ID", "Teil des Teams", "Gebühren");
-            System.out.println("-------------------------------------------------------------");
-
-            // Tabelleninhalt drucken
-            for (Buchung b : buchungen) {
-                System.out.printf("%-6s | %-9s | %-11s | %-14s | %-12s%n",
-                        b.getVatID(),
-                        b.getTaenzerID(),
-                        b.getKleidID(),
-                        b.isTeilDesTeams(),
-                        b.getGebuehr());
-
-            }
-        } catch (GueltigkeitException fehler){
-            System.out.println("Hinweis: " + fehler.getMessage());
-        } catch (RuntimeException fehler) {
-            fehler.printStackTrace();
-            System.out.println("Systemfehler: " + fehler.getMessage());
-        }
+        helferMenu.ladeUndDruckeTabelle("Folgende Buchungen sind in der Datenbank registriert:",
+                "%-6s | %-9s | %-11s | %-14s | %-6s%n", new Object[]{"Vat_ID", "Tänzer_ID", "Kleid_ID",
+                        "Teil der Teams", "Gebühr"}, ausleiheService::buchungenListePruefen);
     }
 }

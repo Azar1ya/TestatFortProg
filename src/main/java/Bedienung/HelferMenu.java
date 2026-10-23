@@ -1,7 +1,13 @@
 package Bedienung;
 
+import Modell.TabellenFormatierbar;
+import Exception.GueltigkeitException;
+
 import java.util.Scanner;
 import java.util.InputMismatchException;
+import java.util.concurrent.Callable;
+import java.util.List;
+
 
 public class HelferMenu {
     // Man muss den Scanner in dem Fall nicht schließen
@@ -79,5 +85,30 @@ public class HelferMenu {
             if (wahl == 2) return false;
             System.out.println("Ungültige Eingabe. Bitte geben Sie eine 1 für 'Ja' und 2 für 'Nein' ein.");
         }
+    }
+
+    public void ladeUndDruckeTabelle (String text, String platzhalter, Object[] gibObject,
+                                      Callable<List<? extends TabellenFormatierbar>> datenBeschaffen) {
+        System.out.println();
+        System.out.println(text);
+        System.out.println();
+
+        String kopfzeile = String.format(platzhalter, gibObject);
+        String trennlinie = "-".repeat(kopfzeile.replace(System.lineSeparator(),"").length());
+        String fusszeile = platzhalter;
+
+        try {
+            List<? extends TabellenFormatierbar> elemente = datenBeschaffen.call();
+
+            System.out.println(kopfzeile + trennlinie);
+            for (TabellenFormatierbar element : elemente) {
+                System.out.printf(fusszeile, element.getSpaltenWerte());
+            }
+        } catch (GueltigkeitException fehler){
+            System.out.println("Hinweis: " + fehler.getMessage());
+        } catch (Exception fehler) {
+            System.out.println("Systemfehler: " + fehler.getMessage());
+        }
+
     }
 }

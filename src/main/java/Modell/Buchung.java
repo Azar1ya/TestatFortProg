@@ -3,7 +3,12 @@ package Modell;
 import java.math.BigDecimal;
 
 // TODO siehe Kleidung
-public class Buchung {
+public class Buchung implements TabellenFormatierbar{
+    @Override
+    public Object[] getSpaltenWerte() {
+        return new Object[] {getVatID(), getTaenzerID(), getKleidID(), isTeilDesTeams(), getGebuehr()};
+    }
+
     // Primary Key
     private int vatID;
     private int taenzerID;

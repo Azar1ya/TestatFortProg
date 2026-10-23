@@ -3,6 +3,9 @@ package org.example;
 import Bedienung.HelferMenu;
 import Bedienung.KonsolenMenu;
 
+import Modell.Buchung;
+import Modell.Kleidung;
+import Modell.Taenzer;
 import Modell.Veranstaltung;
 
 import Datenzugriff.BuchungDAO;
@@ -20,6 +23,9 @@ public class Main {
     private KonsolenMenu konsolenMenu;
 
     private Veranstaltung veranstaltung;
+    private Taenzer taenzer;
+    private Buchung buchung;
+    private Kleidung kleidung;
 
     private KleidungDAO kleidungDAO;
     private VeranstaltungDAO veranstaltungDAO;
@@ -33,6 +39,9 @@ public class Main {
 
     public Main() {
         this.veranstaltung = new Veranstaltung();
+        this.taenzer = new Taenzer();
+        this.buchung = new Buchung();
+        this.kleidung = new Kleidung();
 
         this.kleidungDAO = new KleidungDAO();
         this.taenzerDAO = new TaenzerDAO();
@@ -46,14 +55,15 @@ public class Main {
 
         this.menuHelfer = new HelferMenu();
         this.konsolenMenu = new KonsolenMenu(menuHelfer, kleidungsservice, taenzerService,
-                veranstaltungsservice, ausleiheService, veranstaltung);
+                veranstaltungsservice, ausleiheService, veranstaltung,
+                buchung, taenzer, kleidung);
     }
 
     void main(String[] args) {
         // konsolenMenu.manuellKleidungRegistrieren();
-        // konsolenMenu.kleidungListeAusgeben();
-        // konsolenMenu.taenzerListeAusgeben();
+        konsolenMenu.kleidungListeAusgeben();
+        konsolenMenu.taenzerListeAusgeben();
         konsolenMenu.veranstaltungenListeAusgeben();
-        // konsolenMenu.buchungenListeAusgeben();
+        konsolenMenu.buchungenListeAusgeben();
     }
 }
