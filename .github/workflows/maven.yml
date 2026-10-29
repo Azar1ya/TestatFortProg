@@ -22,11 +22,11 @@ jobs:
           cache: maven
 
       - name: Build and Test with Maven
-        run: mvn -B clean test --file pom.xml
+        run: mvn -B clean package --file pom.xml
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: TestatFortProg-jar
-          path: target/*-shaded.jar
+          path: target/TestatFortProg-1.0-SNAPSHOT-shaded.jar
           if-no-files-found: error
