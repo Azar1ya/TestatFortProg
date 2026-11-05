@@ -1,6 +1,6 @@
 package Datenzugriff;
 
-import Modell.Kleidung;
+import org.jetbrains.annotations.NotNull;
 import Modell.Veranstaltung;
 
 import java.sql.Connection;
@@ -32,5 +32,23 @@ public class VeranstaltungDAO {
             }
         }
         return veranstaltungen;
+    }
+
+    /**
+     *
+     * @param connection
+     * @param v
+     * @throws SQLException
+     */
+    public void insertVeranstaltung(@NotNull Connection connection,
+                                    @NotNull Veranstaltung v) throws SQLException {
+        String sql = "INSERT INTO VERANSTALTUNGEN (VAT_Name, Datum)" + "VALUES (?, ?)";
+
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)){
+            pstmt.setString(1, v.getVatName());
+            pstmt.setObject(2, v.getDatum());
+
+            pstmt.executeUpdate();
+        }
     }
 }

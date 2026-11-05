@@ -1,6 +1,8 @@
 package Datenzugriff;
 
+import Modell.Kleidung;
 import Modell.Taenzer;
+import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -33,5 +35,20 @@ public class TaenzerDAO {
             }
         }
         return taenzers;
+    }
+
+    public void insertTaenzer(@NotNull Connection connection, @NotNull Taenzer t) throws SQLException {
+        String sql = "INSERT INTO TAENZER (vorname, nachname, geschlecht, iban) " +
+                "VALUES (?, ?, ?, ?)";
+
+        // Verwendung von try-with-resources
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)){
+            pstmt.setString(1, t.getVorname());
+            pstmt.setString(2, t.getNachname());
+            pstmt.setString(3, t.getGeschlecht());
+            pstmt.setString(4, t.getIban());
+
+            pstmt.executeUpdate();
+        }
     }
 }

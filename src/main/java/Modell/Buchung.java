@@ -1,8 +1,12 @@
 package Modell;
 
+import lombok.*;
+
 import java.math.BigDecimal;
 
 // TODO siehe Kleidung
+@Setter
+@Getter
 public class Buchung implements TabellenFormatierbar{
     @Override
     public Object[] getSpaltenWerte() {
@@ -17,9 +21,9 @@ public class Buchung implements TabellenFormatierbar{
     private boolean teilDesTeams;
     private BigDecimal gebuehr;
 
-    public int getVatID() {
-        return vatID;
-    }
+//    public int getVatID() {
+//        return vatID;
+//    }
 
     public void setVatID(int vatID) {
         this.vatID = vatID;
@@ -68,5 +72,6 @@ public class Buchung implements TabellenFormatierbar{
 
     // Leer Konstruktor
     public Buchung() {
+        getVatID();
     }
 }

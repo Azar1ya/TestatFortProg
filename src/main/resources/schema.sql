@@ -18,7 +18,7 @@ create table Taenzer
     Vorname    varchar(30) not null,
     Nachname   varchar(30) not null,
     Geschlecht varchar(1)  not null,
-    IBAN       varchar(27)
+    IBAN       varchar(22) not null
 );
 
 create table Kleidung
@@ -32,14 +32,12 @@ create table Kleidung
     Gruppenkostuem boolean     not null
 );
 
--- TODO можно ли прийти со своим платьем/костюмом?
---  Если нет, то надо и Kleid_ID сделать нот нуль
 create table Buchungen
 (
+    Buchung_ID   int auto_increment primary key,
     VAT_ID       int references Veranstaltungen (VAT_ID),
     Taenzer_ID   int references Taenzer (Taenzer_ID),
     Kleid_ID     int references Kleidung (Kleid_ID) not null,
     TeilDesTeams boolean                            not null,
-    Gebuehr      decimal(10, 2)                     not null,
-    primary key (VAT_ID, Taenzer_ID)
+    Gebuehr      decimal(10, 2)                     not null
 );
