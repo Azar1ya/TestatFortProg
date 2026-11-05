@@ -21,9 +21,9 @@ public class Buchung implements TabellenFormatierbar{
     private boolean teilDesTeams;
     private BigDecimal gebuehr;
 
-//    public int getVatID() {
-//        return vatID;
-//    }
+    public int getVatID() {
+        return vatID;
+    }
 
     public void setVatID(int vatID) {
         this.vatID = vatID;
@@ -72,6 +72,5 @@ public class Buchung implements TabellenFormatierbar{
 
     // Leer Konstruktor
     public Buchung() {
-        getVatID();
     }
 }
