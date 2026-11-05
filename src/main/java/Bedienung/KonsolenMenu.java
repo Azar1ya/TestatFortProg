@@ -1,6 +1,5 @@
 package Bedienung;
 
-import Exception.GueltigkeitException;
 import Fachlogik.Kleidungsservice;
 import Fachlogik.TaenzerService;
 import Fachlogik.Veranstaltungsservice;
@@ -11,9 +10,7 @@ import Modell.Taenzer;
 import Modell.Veranstaltung;
 import Modell.Buchung;
 
-import java.math.BigDecimal;
-import java.util.Arrays;
-import java.util.List;
+import java.time.LocalDate;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
 
@@ -52,33 +49,47 @@ public class KonsolenMenu {
         System.out.println("Hiermit können Sie neues Kleidungsstück registrieren.");
 
         String beschreibung = helferMenu.textEingeben("Bitte fügen Sie eine Beschreibung dem Kleidungsstück hinzu:");
-
         String groesse = helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:", GROESSEN);
-
         String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:", GESCHLECHTE);
-
         String kleidungsart = helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:", KLEIDUNGSARTEN);
-
         boolean obGruppenkostuem = helferMenu.frageJaNein("Ist das Kleidungsstück ein Gruppenkostüm?");
 
         Kleidung kleid = new Kleidung(beschreibung, groesse, geschlecht, kleidungsart, obGruppenkostuem);
 
         System.out.println("Sie erfassen folgendes Kleidungsstück:" + kleid);
 
-        boolean speichern = helferMenu.frageJaNein("Wollen Sie das Kleidungsstück wirklich speichern?");
-        if (speichern) {
-            try{
-                kleidungsservice.registriereKleidung(kleid);
-                System.out.println("Das Kleidungsstück wurde erfolgreich gespeichert.");
-            } catch (GueltigkeitException fehler){
-                System.out.println("Eingabefehler: " + fehler.getMessage());
-            } catch (RuntimeException fehler) {
-                System.out.println("Systemfehler: " + fehler.getMessage());
-            }
-        }
-        else {
-            System.out.println("Das Kleidungsstück wurde nicht gespeichert.");
-        }
+        helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
+                () -> kleidungsservice.registriereKleidung(kleid));
+    }
+
+    public void manuellTaenzerRegistrieren (){
+        System.out.println("Hiermit können Sie einen neuen Tänzer im System Registrieren.");
+
+        String vorname = helferMenu.textEingeben("Bitte tragen Sie den Vornamen der Tänzerin/des Tänzers ein:");
+        String nachname = helferMenu.textEingeben("Bitte tragen Sie den Nachnamen der Tänzerin/des Tänzers ein:");
+        String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:", GESCHLECHTE);
+        String iban = helferMenu.textEingeben("Bitte tragen Sie die IBAN der Tänzerin/des Tänzers ein:");
+
+        Taenzer taenzer = new Taenzer(vorname, nachname, geschlecht, iban);
+
+        System.out.println("Sie registrieren folgende Tänzerin/folgenden Tänzer:" + taenzer);
+
+        helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
+                () -> taenzerService.registriereTaenzer(taenzer));
+    }
+
+    public void manuellVeranstaltungRegistrieren (){
+        System.out.println("Hiermit können Sie eine neue Veranstaltung im System Registrieren.");
+
+        String vat_Name = helferMenu.textEingeben("Bitte tragen Sie den Titel der Veranstaltung ein:");
+        LocalDate datum = helferMenu.datumEingeben("Bitte geben Sie den Datum der Veranstaltung (Format TT.MM.JJJJ) ein:");
+
+        Veranstaltung veranstaltung = new Veranstaltung(vat_Name, datum);
+
+        System.out.println("Sie registrieren folgende Veranstaltung:" + veranstaltung);
+
+        helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
+                () -> veranstaltungsservice.registriereVeranstaltung(veranstaltung));
     }
 
     public void kleidungListeAusgeben () {

@@ -3,12 +3,17 @@ package Bedienung;
 import Modell.TabellenFormatierbar;
 import Exception.GueltigkeitException;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.Scanner;
 import java.util.InputMismatchException;
 import java.util.concurrent.Callable;
 import java.util.List;
 
-
+/**
+ *
+ */
 public class HelferMenu {
     // Man muss den Scanner in dem Fall nicht schließen
     // Java Virtual Machine (JVM) schließt dieses beim Beenden von Programm automatisch
@@ -21,6 +26,10 @@ public class HelferMenu {
         sc.nextLine();
     }
 
+    /**
+     *
+     * @return
+     */
     // Wurde hinzugefügt, da öfters die int-Eingabe erwartet wird
     // für die Eingabe ganzer Zahlen
     public int intEingeben() {
@@ -36,6 +45,11 @@ public class HelferMenu {
         }
     }
 
+    /**
+     *
+     * @param text
+     * @return
+     */
     public String textEingeben(String text) {
         System.out.println(text);
         String waehle;
@@ -52,6 +66,34 @@ public class HelferMenu {
         }
     }
 
+
+    public LocalDate datumEingeben(String text) {
+        System.out.println(text);
+        String datum;
+
+        while (true) {
+            datum = sc.nextLine();
+            if (datum.trim().isBlank()) {
+                System.out.println("Das Datum darf nicht leer sein.");
+                System.out.println(text);
+            }
+            else  {
+                try {
+                    return LocalDate.parse(datum, DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+                }
+                catch (DateTimeParseException e) {
+                    System.out.println("Ungültige Eingabe. Bitte geben Sie das Datum im Format TT.MM.JJJJ ein:");
+                }
+            }
+        }
+    }
+
+    /**
+     *
+     * @param text
+     * @param auswahl
+     * @return
+     */
     // Für die vordefinierte Varchar Eingaben in SQL (z.B. Geschlecht varchar(1) not null)
     // Gilt nicht für die "Freitexteingaben" wie der Name einer Person,
     // weil da eine vordefinierte Liste an möglichen Varianten nicht möglich ist
@@ -75,6 +117,11 @@ public class HelferMenu {
         }
     }
 
+    /**
+     *
+     * @param text
+     * @return
+     */
     // Kann überall verwendet werden, wo die Frage mit nur Ja oder Nein beantwortet werden kann
     public boolean frageJaNein(String text) {
         System.out.println(text);
@@ -87,6 +134,13 @@ public class HelferMenu {
         }
     }
 
+    /**
+     *
+     * @param text
+     * @param platzhalter
+     * @param gibObject
+     * @param datenBeschaffen
+     */
     public void ladeUndDruckeTabelle (String text, String platzhalter, Object[] gibObject,
                                       Callable<List<? extends TabellenFormatierbar>> datenBeschaffen) {
         System.out.println();
@@ -110,5 +164,23 @@ public class HelferMenu {
             System.out.println("Systemfehler: " + fehler.getMessage());
         }
 
+    }
+
+    public void datenSpeichern (boolean speichern, EingabenSpeichern objekt) {
+        if (speichern) {
+            try{
+                objekt.speichernObjekt();
+                System.out.println("Die Eingaben wurden erfolgreich gespeichert.");
+            } catch (GueltigkeitException fehler){
+                System.out.println("Eingabefehler: " + fehler.getMessage()
+                        + "\nDie Eingaben konnten nicht gespeichert werden.");
+            } catch (RuntimeException fehler) {
+                System.out.println("Systemfehler: " + fehler.getMessage()
+                        + "\nDie Eingaben konnten nicht gespeichert werden.");
+            }
+        }
+        else {
+            System.out.println("Die Eingaben wurden nicht gespeichert.");
+        }
     }
 }

@@ -1,8 +1,12 @@
 package Modell;
 
+import lombok.*;
+
 import java.math.BigDecimal;
 
 // TODO siehe Kleidung
+@Setter
+@Getter
 public class Buchung implements TabellenFormatierbar{
     @Override
     public Object[] getSpaltenWerte() {

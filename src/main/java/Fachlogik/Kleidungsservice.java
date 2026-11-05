@@ -16,30 +16,31 @@ public class Kleidungsservice {
         this.kleidungDAO = kleidungDAO;
     }
 
+    /**
+     *
+     * @param kleidung
+     */
     public void registriereKleidung(@org.jetbrains.annotations.NotNull Kleidung kleidung) {
 
         // Die Überprüfung der in dem Objekt gespeicherten Werte vor der übergabe an die DAO-Klasse
         // boolean isGruppenKostüm wird nicht geprüft, da dieser nicht null sein darf und hat Default false
         if (kleidung.getBeschreibung() == null || kleidung.getBeschreibung().isBlank()) {
-            throw new GueltigkeitException("Die Beschreibung darf nicht leer sein! " +
-                    "Das Kleidungsstück konnte nicht gespeichert werden.");
+            throw new GueltigkeitException("Die Beschreibung darf nicht leer sein!");
         }
 
         if (kleidung.getGroesse() == null ||
                 !List.of("xs", "s", "m", "l", "xl").contains(kleidung.getGroesse().trim().toLowerCase())) {
-            throw new GueltigkeitException("Ungültige Größe! Das Kleidungsstück konnte nicht gespeichert werden.");
+            throw new GueltigkeitException("Ungültige Größe!");
         }
 
         if (kleidung.getGeschlecht() == null ||
                 !List.of("w", "m").contains(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
-            throw new GueltigkeitException("Ungültiges Geschlecht! " +
-                    "Das Kleidungsstück konnte nicht gespeichert werden.");
+            throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
         if (kleidung.getKleidungsart() == null ||
                 !List.of("std", "lat").contains(kleidung.getKleidungsart().trim().substring(0, 3).toLowerCase())) {
-            throw new GueltigkeitException("Ungültige Kleidungsart! " +
-                    "Das Kleidungsstück konnte nicht gespeichert werden.");
+            throw new GueltigkeitException("Ungültige Kleidungsart!");
         }
 
         // Die Eingaben der Größe, Geschlechts und Kleidungsartbezeichnung
@@ -58,6 +59,10 @@ public class Kleidungsservice {
         }
     }
 
+    /**
+     *
+     * @return
+     */
     public List<Kleidung> kleidungListePruefen() {
 
         try (Connection conn = DatabaseManager.getConnection()) {

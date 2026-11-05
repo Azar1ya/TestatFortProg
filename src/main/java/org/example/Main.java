@@ -1,22 +1,9 @@
 package org.example;
 
-import Bedienung.HelferMenu;
-import Bedienung.KonsolenMenu;
-
-import Modell.Buchung;
-import Modell.Kleidung;
-import Modell.Taenzer;
-import Modell.Veranstaltung;
-
-import Datenzugriff.BuchungDAO;
-import Datenzugriff.TaenzerDAO;
-import Datenzugriff.VeranstaltungDAO;
-import Datenzugriff.KleidungDAO;
-
-import Fachlogik.AusleiheService;
-import Fachlogik.Kleidungsservice;
-import Fachlogik.TaenzerService;
-import Fachlogik.Veranstaltungsservice;
+import Bedienung.*;
+import Modell.*;
+import Datenzugriff.*;
+import Fachlogik.*;
 
 public class Main {
     private HelferMenu menuHelfer;
@@ -65,5 +52,7 @@ public class Main {
         konsolenMenu.taenzerListeAusgeben();
         konsolenMenu.veranstaltungenListeAusgeben();
         konsolenMenu.buchungenListeAusgeben();
+
+        // konsolenMenu.manuellTaenzerRegistrieren();
     }
 }

@@ -1,4 +1,4 @@
--- Befüllung     der Tabellen
+-- Befüllung der Tabellen
 insert into Veranstaltungen (VAT_Name, Datum)
 values ('Landesmeisterschaft Niedersachsen', '2026-11-09'),
        ('Winterfest Hannover Eröffnung', '2026-12-20'),
@@ -7,12 +7,12 @@ values ('Landesmeisterschaft Niedersachsen', '2026-11-09'),
        ('Regionalturnier', '2027-04-20');
 
 insert into Taenzer (Vorname, Nachname, Geschlecht, IBAN)
-values ('Andrea', 'Baumann', 'w', 'DE92 1234 5678 9876 5432 10'),
-       ('Lindsey', 'Unique', 'w', 'DE77 0123 4567 0000 8527 41'),
-       ('Padme', 'Amidala', 'w', 'DE51 9876 5432 0001 5926 48'),
-       ('Stepan', 'von Reptil', 'm', 'DE83 6543 2100 9865 3201 47'),
-       ('Morkov', 'Rot', 'm', 'DE73 7946 1328 7946 1328 79'),
-       ('Persik', 'Lecker', 'm', 'DE70 6549 8732 0261 5948 73');
+values ('Andrea', 'Baumann', 'w', 'DE92123456789876543210'),
+       ('Lindsey', 'Unique', 'w', 'DE77012345670000852741'),
+       ('Padme', 'Amidala', 'w', 'DE51987654320001592648'),
+       ('Stepan', 'von Reptil', 'm', 'DE83654321009865320147'),
+       ('Morkov', 'Rot', 'm', 'DE73794613287946132879'),
+       ('Persik', 'Lecker', 'm', 'DE70654987320261594873');
 
 insert into Kleidung (Beschreibung, Groesse,
                       Geschlecht, Kleidungsart, Gruppenkostuem)
