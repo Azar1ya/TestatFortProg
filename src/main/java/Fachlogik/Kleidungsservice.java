@@ -8,7 +8,6 @@ import Exception.GueltigkeitException;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import Exception.GueltigkeitException;
 
 public class Kleidungsservice {
     private final KleidungDAO kleidungDAO;
@@ -76,6 +75,52 @@ public class Kleidungsservice {
         }
         catch (SQLException fehler) {
             throw new RuntimeException("Fehler beim Laden der Kleidungsliste.", fehler);
+        }
+    }
+
+    /**
+     *
+     * @param connection
+     * @param kleidung
+     */
+    public void kleidungUpdateVerfuegbarkeit(@org.jetbrains.annotations.NotNull Connection connection,
+                                             @org.jetbrains.annotations.NotNull Kleidung kleidung) {
+        // Prüfung der Werte
+        try {
+            Kleidung k1 = kleidungDAO.findeKleidungNachId(connection, kleidung.getKleidID());
+
+            if (k1 == null) {
+                throw new GueltigkeitException("Unter der angegebenen ID konnte kein Kleidungsstück gefunden werden.");
+            }
+
+            if (k1.isVerfuegbarkeit() == kleidung.isVerfuegbarkeit()) {
+                throw new GueltigkeitException("Das Kleidungsstück hat bereits die erwünschte Verfügbarkeit.");
+            }
+        }
+        catch (SQLException fehler) {
+            throw new RuntimeException("Fehler beim Laden der Kleidung.", fehler);
+        }
+
+
+        // Update
+        try {
+            kleidungDAO.updateVerfuegbarkeit(connection, kleidung.getKleidID(), kleidung.isVerfuegbarkeit());
+        }
+        catch (SQLException fehler) {
+            throw new RuntimeException("Fehler bei dem Update der Verfügbarkeit.", fehler);
+        }
+    }
+
+    /**
+     *
+     * @param kleidung
+     */
+    public void kleidungUpdateVerfuegbarkeit(@org.jetbrains.annotations.NotNull Kleidung kleidung) {
+        try (Connection connection = DatabaseManager.getConnection()){
+            kleidungUpdateVerfuegbarkeit(connection, kleidung);
+        }
+        catch (SQLException fehler) {
+            throw new RuntimeException("Fehler beim Update der Verfügbarkeit.", fehler);
         }
     }
 }

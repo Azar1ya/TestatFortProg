@@ -11,9 +11,6 @@ import java.util.InputMismatchException;
 import java.util.concurrent.Callable;
 import java.util.List;
 
-/**
- *
- */
 public class HelferMenu {
     // Man muss den Scanner in dem Fall nicht schließen
     // Java Virtual Machine (JVM) schließt dieses beim Beenden von Programm automatisch
@@ -66,7 +63,11 @@ public class HelferMenu {
         }
     }
 
-
+    /**
+     *
+     * @param text
+     * @return
+     */
     public LocalDate datumEingeben(String text) {
         System.out.println(text);
         String datum;
@@ -166,6 +167,11 @@ public class HelferMenu {
 
     }
 
+    /**
+     *
+     * @param speichern
+     * @param objekt
+     */
     public void datenSpeichern (boolean speichern, EingabenSpeichern objekt) {
         if (speichern) {
             try{

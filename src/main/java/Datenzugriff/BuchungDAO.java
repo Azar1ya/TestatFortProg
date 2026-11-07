@@ -1,6 +1,7 @@
 package Datenzugriff;
 
 import Modell.Buchung;
+import Modell.Taenzer;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
@@ -51,5 +52,36 @@ public class BuchungDAO {
             }
         }
         return buchungen;
+    }
+
+    public Buchung findeBuchungNachId(Connection conn, int buchung_ID) throws SQLException {
+        String sql = "SELECT * FROM BUCHUNGEN WHERE BUCHUNG_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, buchung_ID);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Buchung buchung = new Buchung();
+                    buchung.setBuchungID(rs.getInt("Buchung_ID"));
+                    return buchung;
+                }
+            }
+        }
+        return null;
+    }
+
+    public Buchung findeBuchungNachTaenzerUndVAT(Connection conn, Buchung buchung) throws SQLException {
+        String sql = "SELECT * FROM BUCHUNGEN WHERE Taenzer_ID = ? and VAT_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, buchung.getTaenzerID());
+            pstmt.setInt(2, buchung.getVatID());
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Buchung buchung1 = new Buchung();
+                    buchung1.setBuchungID(rs.getInt("Buchung_ID"));
+                    return buchung1;
+                }
+            }
+        }
+        return null;
     }
 }

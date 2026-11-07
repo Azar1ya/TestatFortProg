@@ -1,9 +1,6 @@
 package Bedienung;
 
-import Fachlogik.Kleidungsservice;
-import Fachlogik.TaenzerService;
-import Fachlogik.Veranstaltungsservice;
-import Fachlogik.AusleiheService;
+import Fachlogik.*;
 
 import Modell.Kleidung;
 import Modell.Taenzer;
@@ -20,12 +17,7 @@ public class KonsolenMenu {
     private final Kleidungsservice kleidungsservice;
     private final TaenzerService taenzerService;
     private final Veranstaltungsservice veranstaltungsservice;
-    private final AusleiheService ausleiheService;
-
-    private final Veranstaltung veranstaltung;
-    private final Buchung buchung;
-    private final Taenzer taenzer;
-    private final Kleidung kleidung;
+    private final BuchungsService buchungsService;
 
     private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
     private static final String[] GESCHLECHTE = {"Weiblich", "Männlich"};
@@ -33,18 +25,17 @@ public class KonsolenMenu {
 
     public KonsolenMenu(HelferMenu helferMenu, Kleidungsservice kleidungsservice,
                         TaenzerService taenzerService, Veranstaltungsservice veranstaltungsservice,
-                        AusleiheService ausleiheService, Veranstaltung veranstaltung, Buchung buchung, Taenzer taenzer, Kleidung kleidung) {
+                        BuchungsService buchungsService) {
         this.helferMenu = helferMenu;
         this.kleidungsservice = kleidungsservice;
         this.taenzerService = taenzerService;
         this.veranstaltungsservice = veranstaltungsservice;
-        this.ausleiheService = ausleiheService;
-        this.veranstaltung = veranstaltung;
-        this.buchung = buchung;
-        this.taenzer = taenzer;
-        this.kleidung = kleidung;
+        this.buchungsService = buchungsService;
     }
 
+    /**
+     *
+     */
     public void manuellKleidungRegistrieren (){
         System.out.println("Hiermit können Sie neues Kleidungsstück registrieren.");
 
@@ -62,6 +53,9 @@ public class KonsolenMenu {
                 () -> kleidungsservice.registriereKleidung(kleid));
     }
 
+    /**
+     *
+     */
     public void manuellTaenzerRegistrieren (){
         System.out.println("Hiermit können Sie einen neuen Tänzer im System Registrieren.");
 
@@ -78,6 +72,9 @@ public class KonsolenMenu {
                 () -> taenzerService.registriereTaenzer(taenzer));
     }
 
+    /**
+     *
+     */
     public void manuellVeranstaltungRegistrieren (){
         System.out.println("Hiermit können Sie eine neue Veranstaltung im System Registrieren.");
 
@@ -92,6 +89,36 @@ public class KonsolenMenu {
                 () -> veranstaltungsservice.registriereVeranstaltung(veranstaltung));
     }
 
+    /**
+     *
+     */
+    public void manuellBuchungMachen (){
+        System.out.println("Hiermit können Sie eine Tänzerin/einen Tänzer zu einer Veranstaltung anmelden" +
+                " und ein Kleidungsstück an sie/ihn verleihen.");
+
+        Buchung buchung = new Buchung();
+
+        taenzerListeAusgeben();
+        System.out.println("Bitte geben sie das Tänzer-ID ein:");
+        buchung.setTaenzerID(helferMenu.intEingeben());
+
+        veranstaltungenListeAusgeben();
+        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem die Tänzerin/der Tänzer angemeldet werden soll, ein:");
+        buchung.setVatID(helferMenu.intEingeben());
+
+        kleidungListeAusgeben();
+        System.out.println("Bitte geben Sie das ID des Kleides, welches zu vermieten vergeben werden soll, ein:");
+        buchung.setKleidID(helferMenu.intEingeben());
+
+        buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist die Tänzerin/der Tänzer teil eines Teams?"));
+
+        helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
+                () -> buchungsService.erstelleBuchung(buchung));
+    }
+
+    /**
+     *
+     */
     public void kleidungListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke sind in der Datenbank registriert:",
                 "%-5s | %-20s | %-9s | %-5s | %-10s | %-12s | %-13s%n", new Object[]{"ID", "Beschreibung",
@@ -99,6 +126,9 @@ public class KonsolenMenu {
                 kleidungsservice::kleidungListePruefen);
     }
 
+    /**
+     *
+     */
     public void taenzerListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Tänzer sind in der Datenbank registriert:",
                 "%-5s | %-15s | %-15s | %-10s | %-27s%n", new Object[]{"ID", "Vorname",
@@ -106,15 +136,23 @@ public class KonsolenMenu {
                 taenzerService::taenzerListePruefen);
     }
 
+    /**
+     *
+     */
     public void veranstaltungenListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Veranstaltungen sind in der Datenbank registriert:",
                 "%-5s | %-40s | %-10s%n", new Object[]{"ID", "Titel", "Datum"},
                 veranstaltungsservice::veranstaltungListePruefen);
     }
 
+    /**
+     *
+     */
     public void buchungenListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Buchungen sind in der Datenbank registriert:",
                 "%-6s | %-9s | %-11s | %-14s | %-6s%n", new Object[]{"Vat_ID", "Tänzer_ID", "Kleid_ID",
-                        "Teil der Teams", "Gebühr"}, ausleiheService::buchungenListePruefen);
+                        "Teil der Teams", "Gebühr"}, buchungsService::buchungenListePruefen);
     }
+
+
 }

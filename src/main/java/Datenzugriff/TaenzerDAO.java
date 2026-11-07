@@ -51,4 +51,19 @@ public class TaenzerDAO {
             pstmt.executeUpdate();
         }
     }
+
+    public Taenzer findeTaenzerNachId(Connection conn, int taenzerID) throws SQLException {
+        String sql = "SELECT * FROM TAENZER WHERE TAENZER_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, taenzerID);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Taenzer taenzer = new Taenzer();
+                    taenzer.setTaenzerID(rs.getInt("Taenzer_ID"));
+                    return taenzer;
+                }
+            }
+        }
+        return null;
+    }
 }

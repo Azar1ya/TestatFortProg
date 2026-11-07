@@ -15,6 +15,12 @@ public class KleidungDAO {
     public KleidungDAO() {
     }
 
+    /**
+     *
+     * @param connection
+     * @param k
+     * @throws SQLException
+     */
     public void insertKleidung(@NotNull Connection connection, @NotNull Kleidung k) throws SQLException {
         String sql = "INSERT INTO Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem) " +
                 "VALUES (?, ?, ?, ?, ?)";
@@ -31,6 +37,13 @@ public class KleidungDAO {
         }
     }
 
+    /**
+     *
+     * @param connection
+     * @param kleidId
+     * @param verfuegbar
+     * @throws SQLException
+     */
     public void updateVerfuegbarkeit(@NotNull Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
@@ -41,6 +54,13 @@ public class KleidungDAO {
         }
     }
 
+    /**
+     *
+     * @param conn
+     * @param kleidId
+     * @return
+     * @throws SQLException
+     */
     public Kleidung findeKleidungNachId(Connection conn, int kleidId) throws SQLException {
         String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -54,8 +74,15 @@ public class KleidungDAO {
                 }
             }
         }
-        return null; // Wenn das Kleid nicht gefunden
+        return null; // Wenn das Kleid nicht gefunden wird
     }
+
+    /**
+     *
+     * @param connection
+     * @return
+     * @throws SQLException
+     */
     public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
         List<Kleidung> kleidung = new ArrayList<>();
 

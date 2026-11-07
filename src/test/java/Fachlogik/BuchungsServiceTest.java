@@ -1,9 +1,12 @@
 package Fachlogik;
 
+import Modell.Buchung;
 import Modell.Kleidung;
 import Datenzugriff.BuchungDAO;
 import Datenzugriff.DatabaseManager;
 import Datenzugriff.KleidungDAO;
+import Datenzugriff.VeranstaltungDAO;
+import Datenzugriff.TaenzerDAO;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,18 +18,27 @@ import module java.sql;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class AusleiheServiceTest {
+public class BuchungsServiceTest {
 
     private KleidungDAO kleidungDAO;
     private BuchungDAO buchungDAO;
-    private AusleiheService ausleiheService;
+    private VeranstaltungDAO veranstaltungDAO;
+    private TaenzerDAO taenzerDAO;
+    private Kleidungsservice kleidungsservice;
+
+    private BuchungsService buchungsService;
 
     @BeforeEach
+
     void setUp() {
         // Hier werden die Objekte vor JEDEM Test neu erzeugt!
         kleidungDAO = new KleidungDAO();
         buchungDAO = new BuchungDAO();
-        ausleiheService = new AusleiheService(kleidungDAO, buchungDAO);
+        veranstaltungDAO = new VeranstaltungDAO();
+        taenzerDAO = new TaenzerDAO();
+        kleidungsservice = new Kleidungsservice(kleidungDAO);
+        buchungsService = new BuchungsService(kleidungDAO, buchungDAO,
+                taenzerDAO, veranstaltungDAO, kleidungsservice);
     }
 
     @Test
@@ -71,7 +83,9 @@ public class AusleiheServiceTest {
             int taenzerId = 3;
             int kleidId = 3; // Берем свободное платье из data.sql
 
-            ausleiheService.leiheKleidungAus(conn, vatId, taenzerId, kleidId, false);
+            Buchung buchung = new Buchung(vatId, taenzerId, kleidId);
+
+            buchungsService.erstelleBuchung(buchung);
 
             // 3. Проверяем результат В ТОМ ЖЕ СОЕДИНЕНИИ conn
             Kleidung kleidung = kleidungDAO.findeKleidungNachId(conn, kleidId);
