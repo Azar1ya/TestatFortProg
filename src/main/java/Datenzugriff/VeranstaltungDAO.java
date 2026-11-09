@@ -1,6 +1,5 @@
 package Datenzugriff;
 
-import Modell.Buchung;
 import org.jetbrains.annotations.NotNull;
 import Modell.Veranstaltung;
 

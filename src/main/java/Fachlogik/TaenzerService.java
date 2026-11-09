@@ -75,4 +75,19 @@ public class TaenzerService {
             throw new RuntimeException("Fehler beim erfassen neuer Tänzer.", fehler);
         }
     }
+
+    public Taenzer getTaenzer(Taenzer taenzer) {
+        try (Connection conn = DatabaseManager.getConnection()){
+            Taenzer gefundenerTaenzer = taenzerDAO.findeTaenzerNachId(conn, taenzer.getTaenzerID());
+
+            if (gefundenerTaenzer == null) {
+                throw new GueltigkeitException("Ein Tänzer mit dieser ID existiert nicht.");
+            }
+
+            return gefundenerTaenzer;
+        }
+        catch (SQLException fehler) {
+            throw new RuntimeException("Fehler beim Laden der Tänzer.", fehler);
+        }
+    }
 }

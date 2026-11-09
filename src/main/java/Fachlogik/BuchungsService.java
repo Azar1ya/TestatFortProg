@@ -2,19 +2,14 @@ package Fachlogik;
 
 import Datenzugriff.DatabaseManager;
 import Exception.GueltigkeitException;
-import Exception.KleidNichtVerfuegbarException;
-import Exception.BuchungBereitsVorhandenException;
 import Modell.Buchung;
 import Modell.Kleidung;
 import Modell.Taenzer;
 import Modell.Veranstaltung;
 
-import Datenzugriff.KleidungDAO;
 import Datenzugriff.BuchungDAO;
 import Datenzugriff.TaenzerDAO;
 import Datenzugriff.VeranstaltungDAO;
-
-import Fachlogik.Kleidungsservice;
 
 import module java.sql;
 
@@ -23,15 +18,13 @@ import java.util.List;
 
 public class BuchungsService {
     private final BuchungDAO buchungDAO;
-    private final KleidungDAO kleidungDAO;
     private final TaenzerDAO taenzerDAO;
     private final VeranstaltungDAO veranstaltungDAO;
     private final Kleidungsservice kleidungsservice;
 
-    public BuchungsService(KleidungDAO kleidungDAO, BuchungDAO buchungDAO,
+    public BuchungsService(BuchungDAO buchungDAO,
                            TaenzerDAO taenzerDAO, VeranstaltungDAO veranstaltungDAO,
                            Kleidungsservice kleidungsservice) {
-        this.kleidungDAO = kleidungDAO;
         this.buchungDAO = buchungDAO;
         this.taenzerDAO = taenzerDAO;
         this.veranstaltungDAO = veranstaltungDAO;
@@ -48,7 +41,7 @@ public class BuchungsService {
 
             try {
 
-                //Schritt 1: Prüfen, ob alle IDs vorhanden
+                //Schritt 1: Prüfen, ob alle IDs vorhanden sind
                 Taenzer taenzer = taenzerDAO.findeTaenzerNachId(conn, buchung.getTaenzerID());
                 if (taenzer == null) {
                     throw new GueltigkeitException("Tänzer mit angegebenen ID wurde nicht gefunden.");
@@ -64,6 +57,9 @@ public class BuchungsService {
                     throw new GueltigkeitException("Eine Tänzerin/ein Tänzer darf nicht zwei Mal" +
                             " für eine Veranstaltung angemeldet werden.");
                 }
+
+                BigDecimal gebuehr = BigDecimal.valueOf((buchung.isTeilDesTeams()) ? 0.00 : 50.00);
+                buchung.setGebuehr(gebuehr);
 
                 Kleidung kleidung = new Kleidung(buchung.getKleidID(), false);
                 kleidungsservice.kleidungUpdateVerfuegbarkeit(conn, kleidung);

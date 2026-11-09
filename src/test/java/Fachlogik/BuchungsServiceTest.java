@@ -37,7 +37,7 @@ public class BuchungsServiceTest {
         veranstaltungDAO = new VeranstaltungDAO();
         taenzerDAO = new TaenzerDAO();
         kleidungsservice = new Kleidungsservice(kleidungDAO);
-        buchungsService = new BuchungsService(kleidungDAO, buchungDAO,
+        buchungsService = new BuchungsService(buchungDAO,
                 taenzerDAO, veranstaltungDAO, kleidungsservice);
     }
 
