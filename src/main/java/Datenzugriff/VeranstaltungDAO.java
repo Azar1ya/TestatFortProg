@@ -51,4 +51,19 @@ public class VeranstaltungDAO {
             pstmt.executeUpdate();
         }
     }
+
+    public Veranstaltung findeVeranstaltungNachId(Connection conn, int veranstaltungID) throws SQLException {
+        String sql = "SELECT * FROM VERANSTALTUNGEN WHERE VAT_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, veranstaltungID);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Veranstaltung veranstaltung = new Veranstaltung();
+                    veranstaltung.setVatID(rs.getInt("vat_ID"));
+                    return veranstaltung;
+                }
+            }
+        }
+        return null;
+    }
 }

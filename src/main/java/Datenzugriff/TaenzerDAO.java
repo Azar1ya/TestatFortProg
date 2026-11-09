@@ -1,6 +1,5 @@
 package Datenzugriff;
 
-import Modell.Kleidung;
 import Modell.Taenzer;
 import org.jetbrains.annotations.NotNull;
 
@@ -8,7 +7,6 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,5 +48,24 @@ public class TaenzerDAO {
 
             pstmt.executeUpdate();
         }
+    }
+
+    public Taenzer findeTaenzerNachId(Connection conn, int taenzerID) throws SQLException {
+        String sql = "SELECT * FROM TAENZER WHERE TAENZER_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, taenzerID);
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (rs.next()) {
+                    Taenzer taenzer = new Taenzer();
+                    taenzer.setTaenzerID(rs.getInt("Taenzer_ID"));
+                    taenzer.setVorname(rs.getString("vorname"));
+                    taenzer.setNachname(rs.getString("nachname"));
+                    taenzer.setGeschlecht(rs.getString("geschlecht"));
+                    taenzer.setIban(rs.getString("iban"));
+                    return taenzer;
+                }
+            }
+        }
+        return null;
     }
 }

@@ -113,4 +113,8 @@ public class Kleidung implements TabellenFormatierbar{
     public Kleidung() {
     }
 
+    public Kleidung(int kleidID, boolean verfuegbarkeit) {
+        this.kleidID = kleidID;
+        this.verfuegbarkeit = verfuegbarkeit;
+    }
 }

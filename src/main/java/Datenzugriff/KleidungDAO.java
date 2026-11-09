@@ -15,6 +15,12 @@ public class KleidungDAO {
     public KleidungDAO() {
     }
 
+    /**
+     *
+     * @param connection
+     * @param k
+     * @throws SQLException
+     */
     public void insertKleidung(@NotNull Connection connection, @NotNull Kleidung k) throws SQLException {
         String sql = "INSERT INTO Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem) " +
                 "VALUES (?, ?, ?, ?, ?)";
@@ -31,16 +37,29 @@ public class KleidungDAO {
         }
     }
 
-    public void updateVerfuegbarkeit(@NotNull Connection connection, int kleidId, boolean verfuegbar) throws SQLException {
+    /**
+     *
+     * @param connection
+     * @param kleidung
+     * @throws SQLException
+     */
+    public void updateVerfuegbarkeit(@NotNull Connection connection, Kleidung kleidung) throws SQLException {
         String sql = "UPDATE Kleidung SET Verfuegbarkeit = ? WHERE Kleid_ID = ?";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setBoolean(1, verfuegbar);
-            pstmt.setInt(2, kleidId);
+            pstmt.setBoolean(1, kleidung.isVerfuegbarkeit());
+            pstmt.setInt(2, kleidung.getKleidID());
             pstmt.executeUpdate();
         }
     }
 
+    /**
+     *
+     * @param conn
+     * @param kleidId
+     * @return
+     * @throws SQLException
+     */
     public Kleidung findeKleidungNachId(Connection conn, int kleidId) throws SQLException {
         String sql = "SELECT * FROM Kleidung WHERE Kleid_ID = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
@@ -54,30 +73,71 @@ public class KleidungDAO {
                 }
             }
         }
-        return null; // Wenn das Kleid nicht gefunden
+        return null; // Wenn das Kleid nicht gefunden wird
     }
-    public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
-        List<Kleidung> kleidung = new ArrayList<>();
 
+    /**
+     *
+     * @param connection
+     * @return
+     * @throws SQLException
+     */
+    public List<Kleidung> ladeAlleKleidung(Connection connection) throws SQLException {
         String sql = "SELECT * FROM KLEIDUNG";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql);
              ResultSet resultSet = pstmt.executeQuery()){
 
-            while (resultSet.next()) {
-                int id = resultSet.getInt("kleid_ID");
-                String beschreibung = resultSet.getString("beschreibung");
-                boolean verfuegbar = resultSet.getBoolean("Verfuegbarkeit");
-                String groesse = resultSet.getString("Groesse");
-                String geschlecht = resultSet.getString("Geschlecht");
-                String kleidungsart = resultSet.getString("Kleidungsart");
-                boolean gruppe = resultSet.getBoolean("Gruppenkostuem");
+            return kleidungBefuellen(resultSet);
+        }
+    }
 
-                Kleidung kleid = new Kleidung(id, beschreibung, verfuegbar, groesse,
-                        geschlecht, kleidungsart, gruppe);
+    /**
+     *
+     * @param connection
+     * @param k
+     * @return
+     * @throws SQLException
+     */
+    public List<Kleidung> ladeParametrisierteKleidung (Connection connection, Kleidung k) throws SQLException {
+        String sql =  "SELECT * FROM KLEIDUNG WHERE Verfuegbarkeit = ? and Groesse = ? and" +
+                " Geschlecht = ? and Kleidungsart = ? and Gruppenkostuem = ?";
 
-                kleidung.add(kleid);
+        try (PreparedStatement pstmt = connection.prepareStatement(sql)){
+            pstmt.setBoolean(1, k.isVerfuegbarkeit());
+            pstmt.setString(2, k.getGroesse());
+            pstmt.setString(3, k.getGeschlecht());
+            pstmt.setString(4, k.getKleidungsart());
+            pstmt.setBoolean(5, k.isGruppenKostuem());
+
+            try (ResultSet rs = pstmt.executeQuery()){
+                return kleidungBefuellen(rs);
             }
+        }
+    }
+
+    /**
+     *
+     * @param resultSet
+     * @return
+     * @throws SQLException
+     */
+    private List<Kleidung> kleidungBefuellen (ResultSet resultSet) throws SQLException {
+        List<Kleidung> kleidung = new ArrayList<>();
+
+        while (resultSet.next()) {
+            int id = resultSet.getInt("kleid_ID");
+            String beschreibung = resultSet.getString("beschreibung");
+            boolean verfuegbar = resultSet.getBoolean("Verfuegbarkeit");
+            String groesse = resultSet.getString("Groesse");
+            String geschlecht = resultSet.getString("Geschlecht");
+            String kleidungsart = resultSet.getString("Kleidungsart");
+            boolean gruppe = resultSet.getBoolean("Gruppenkostuem");
+
+            Kleidung kleid = new Kleidung(id, beschreibung, verfuegbar, groesse,
+                    geschlecht, kleidungsart, gruppe);
+
+            kleidung.add(kleid);
         }
         return kleidung;
     }
