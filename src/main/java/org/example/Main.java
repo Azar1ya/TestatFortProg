@@ -1,58 +1,36 @@
 package org.example;
 
 import Bedienung.*;
-import Modell.*;
 import Datenzugriff.*;
 import Fachlogik.*;
 
 public class Main {
-    private HelferMenu menuHelfer;
-    private KonsolenMenu konsolenMenu;
-
-    private Veranstaltung veranstaltung;
-    private Taenzer taenzer;
-    private Buchung buchung;
-    private Kleidung kleidung;
-
-    private KleidungDAO kleidungDAO;
-    private VeranstaltungDAO veranstaltungDAO;
-    private TaenzerDAO taenzerDAO;
-    private BuchungDAO buchungDAO;
-
-    private Kleidungsservice kleidungsservice;
-    private TaenzerService taenzerService;
-    private Veranstaltungsservice veranstaltungsservice;
-    private AusleiheService ausleiheService;
-
-    public Main() {
-        this.veranstaltung = new Veranstaltung();
-        this.taenzer = new Taenzer();
-        this.buchung = new Buchung();
-        this.kleidung = new Kleidung();
-
-        this.kleidungDAO = new KleidungDAO();
-        this.taenzerDAO = new TaenzerDAO();
-        this.veranstaltungDAO = new VeranstaltungDAO();
-        this.buchungDAO = new BuchungDAO();
-
-        this.kleidungsservice = new Kleidungsservice(kleidungDAO);
-        this.taenzerService = new TaenzerService(taenzerDAO);
-        this.veranstaltungsservice = new Veranstaltungsservice(veranstaltungDAO);
-        this.ausleiheService = new AusleiheService(kleidungDAO, buchungDAO);
-
-        this.menuHelfer = new HelferMenu();
-        this.konsolenMenu = new KonsolenMenu(menuHelfer, kleidungsservice, taenzerService,
-                veranstaltungsservice, ausleiheService, veranstaltung,
-                buchung, taenzer, kleidung);
-    }
 
     void main(String[] args) {
-        // konsolenMenu.manuellKleidungRegistrieren();
-        konsolenMenu.kleidungListeAusgeben();
-        konsolenMenu.taenzerListeAusgeben();
-        konsolenMenu.veranstaltungenListeAusgeben();
-        konsolenMenu.buchungenListeAusgeben();
+        // DAO-Klassen
+        KleidungDAO kleidungDAO = new KleidungDAO();
+        TaenzerDAO taenzerDAO = new TaenzerDAO();
+        VeranstaltungDAO veranstaltungDAO = new VeranstaltungDAO();
+        BuchungDAO buchungDAO = new BuchungDAO();
 
-        // konsolenMenu.manuellTaenzerRegistrieren();
+        // Service-Klassen
+        Kleidungsservice kleidungsservice = new Kleidungsservice(kleidungDAO);
+        TaenzerService taenzerService = new TaenzerService(taenzerDAO);
+        Veranstaltungsservice veranstaltungsservice = new Veranstaltungsservice(veranstaltungDAO);
+        BuchungsService buchungsService = new BuchungsService(buchungDAO, taenzerDAO,
+                veranstaltungDAO, kleidungsservice);
+
+        // Bedienung-Klassen
+        HelferMenu helferMenu = new HelferMenu();
+        VeranstaltungsMenu veranstaltungsMenu = new VeranstaltungsMenu(helferMenu, veranstaltungsservice);
+        TaenzerMenu taenzerMenu = new TaenzerMenu(helferMenu, taenzerService);
+        KleidungsMenu kleidungsMenu = new KleidungsMenu(helferMenu, kleidungsservice);
+        BuchungsMenu buchungsMenu = new BuchungsMenu(helferMenu, taenzerMenu, kleidungsMenu,
+                veranstaltungsMenu, buchungsService, taenzerService);
+        HauptMenu hauptMenu = new HauptMenu(helferMenu, buchungsMenu,
+                taenzerMenu, kleidungsMenu, veranstaltungsMenu);
+
+        // Menü
+        hauptMenu.startHaupt();
     }
 }
