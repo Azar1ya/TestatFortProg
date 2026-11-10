@@ -10,12 +10,19 @@ import Modell.Veranstaltung;
 import Datenzugriff.BuchungDAO;
 import Datenzugriff.TaenzerDAO;
 import Datenzugriff.VeranstaltungDAO;
+import org.jetbrains.annotations.NotNull;
 
 import module java.sql;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * Enthält die Fachlogik und Validierungsregeln für Buchungen,
+ * bevor diese an die Datenbank (DAO) weitergegeben oder von dort geladen werden.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class BuchungsService {
     private final BuchungDAO buchungDAO;
     private final TaenzerDAO taenzerDAO;
@@ -32,10 +39,21 @@ public class BuchungsService {
     }
 
     /**
+     * Führt eine vollständige Buchungstransaktion durch (Validierung, Gebührenberechnung, Kleidungs-Update und Speicherung).
+     * Es gelten folgende Geschäftsregeln:
+     * - Der Tänzer und die Veranstaltung müssen existieren.
+     * - Die Buchung muss mindestens eine Woche vor der Veranstaltung erfolgen.
+     * - Ein Tänzer darf sich nicht doppelt für dieselbe Veranstaltung anmelden.
+     * - Teams zahlen keine Gebühr (0.00), Einzelbuchungen zahlen 50.00.
+     * <p>
+     * Diese Methode ist transaktionsgesichert: Schlägt ein Teilschritt fehl,
+     * werden alle bisherigen Änderungen in der Datenbank rückgängig gemacht (Rollback).
      *
-     * @param buchung
+     * @param buchung Das zu prüfende und speichernde Buchungs-Objekt. Darf nicht null sein.
+     * @throws GueltigkeitException Falls eine der fachlichen Validierungsregeln verletzt wird.
+     * @throws RuntimeException Falls ein Fehler während der Datenbanktransaktion auftritt.
      */
-    public void erstelleBuchung(Buchung buchung) {
+    public void erstelleBuchung(@NotNull Buchung buchung) {
         try (Connection conn = DatabaseManager.getConnection()){
             conn.setAutoCommit(false);
 
@@ -50,6 +68,11 @@ public class BuchungsService {
                 Veranstaltung veranstaltung = veranstaltungDAO.findeVeranstaltungNachId(conn, buchung.getVatID());
                 if (veranstaltung == null) {
                     throw new GueltigkeitException("Veranstaltung mit angegebenen ID wurde nicht gefunden.");
+                }
+
+                if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1))){
+                    throw new GueltigkeitException("Die Anmeldung zu einer Veranstaltung soll " +
+                            "mindestens eine Woche vorher erfolgen.");
                 }
 
                 Buchung buchung1 = buchungDAO.findeBuchungNachTaenzerUndVAT(conn, buchung);
@@ -84,8 +107,11 @@ public class BuchungsService {
     }
 
     /**
+     * Lädt alle Buchungen aus der Datenbank und prüft, ob Buchungen vorhanden sind.
      *
-     * @return
+     * @return Eine Liste aller registrierten Buchungen.
+     * @throws GueltigkeitException Falls sich aktuell keine Buchungen in der Datenbank befinden.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Buchung> buchungenListePruefen() {
 
