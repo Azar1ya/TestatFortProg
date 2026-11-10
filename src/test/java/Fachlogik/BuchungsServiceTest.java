@@ -70,8 +70,8 @@ public class BuchungsServiceTest {
     @Test
     @DisplayName("Шаг 2: Успешная выдача костюма через Сервис")
     void testErfolgreicheAusleiheService() throws Exception {
-        // Почему я заменила getTestConnection на getConnection, объясняю ниже (со строки 132)
-        try (Connection conn = DatabaseManager.getConnection();
+        // Почему я заменила getTestConnection на getConnection в строке 91, объясняю ниже (со строки 132)
+        try (Connection conn = DatabaseManager.getTestConnection();
              Statement stmt = conn.createStatement()) {
 
             // 1. Создаем структуру и вставляем данные в это соединение

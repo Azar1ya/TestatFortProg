@@ -10,9 +10,19 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stellt Datenbankoperationen (CRUD) für die Entität 'Tänzer' bereit.
+ */
 public class TaenzerDAO {
 
-    public List<Taenzer> ladeAlleTaenzer(Connection connection) throws SQLException {
+    /**
+     * Lädt alle registrierten Tänzer aus der Datenbank.
+     *
+     * @param connection Die aktive Datenbankverbindung.
+     * @return Eine Liste aller Tänzer. Ist die Tabelle leer, wird eine leere Liste zurückgegeben.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public List<Taenzer> ladeAlleTaenzer(@NotNull Connection connection) throws SQLException {
         List<Taenzer> taenzers = new ArrayList<>();
 
         String sql = "SELECT * FROM Taenzer";
@@ -35,6 +45,13 @@ public class TaenzerDAO {
         return taenzers;
     }
 
+    /**
+     * Fügt einen neuen Tänzer in die Datenbank ein.
+     *
+     * @param connection Die aktive Datenbankverbindung.
+     * @param t Das zu speichernde Taenzer-Objekt.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
     public void insertTaenzer(@NotNull Connection connection, @NotNull Taenzer t) throws SQLException {
         String sql = "INSERT INTO TAENZER (vorname, nachname, geschlecht, iban) " +
                 "VALUES (?, ?, ?, ?)";
@@ -50,7 +67,15 @@ public class TaenzerDAO {
         }
     }
 
-    public Taenzer findeTaenzerNachId(Connection conn, int taenzerID) throws SQLException {
+    /**
+     * Sucht einen spezifischen Tänzer anhand seiner ID in der Datenbank.
+     *
+     * @param conn Die aktive Datenbankverbindung.
+     * @param taenzerID Die ID des gesuchten Tänzers.
+     * @return Das gefundene Taenzer-Objekt oder null, falls kein Tänzer mit dieser ID existiert.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public Taenzer findeTaenzerNachId(@NotNull Connection conn, int taenzerID) throws SQLException {
         String sql = "SELECT * FROM TAENZER WHERE TAENZER_ID = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, taenzerID);
@@ -67,5 +92,20 @@ public class TaenzerDAO {
             }
         }
         return null;
+    }
+
+    /**
+     * Löscht einen Tänzer anhand seiner ID aus der Datenbank.
+     *
+     * @param conn Die aktive Datenbankverbindung.
+     * @param taenzerId Die ID des zu löschenden Tänzers.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public void deleteTaenzer(@NotNull Connection conn, int taenzerId) throws SQLException {
+        String sql = "DELETE FROM Taenzer WHERE Taenzer_ID = ?";
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setInt(1, taenzerId);
+            pstmt.executeUpdate();
+        }
     }
 }
