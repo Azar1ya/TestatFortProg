@@ -2,13 +2,18 @@ package Fachlogik;
 
 import Datenzugriff.DatabaseManager;
 import Datenzugriff.VeranstaltungDAO;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
+
 import Modell.Veranstaltung;
 
 import org.jetbrains.annotations.NotNull;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -24,10 +29,12 @@ public class Veranstaltungsservice {
     }
 
     /**
-     * Lädt alle Veranstaltungen und prüft, ob der Veranstaltungskalender leer ist.
+     * Lädt alle Veranstaltungen, filtriert alle die früher als in einer Woche stehende aus
+     * und prüft, ob der Veranstaltungskalender leer ist.
      *
      * @return Eine Liste aller gefundenen Veranstaltungen.
-     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen in der Datenbank existieren.
+     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen in mindestens einer Woche
+     * in der Datenbank existieren.
      * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Veranstaltung> veranstaltungListePruefen() {
@@ -35,14 +42,21 @@ public class Veranstaltungsservice {
         try (Connection conn = DatabaseManager.getConnection()) {
             List<Veranstaltung> veranstaltungen = veranstaltungDAO.ladeAlleVeranstaltungen(conn);
 
-            if (veranstaltungen.isEmpty()) {
+            List<Veranstaltung> veranstaltungs = new ArrayList<>();
+            for (Veranstaltung v : veranstaltungen) {
+                if (!v.getDatum().isBefore(LocalDate.now().plusWeeks(1))) {
+                    veranstaltungs.add(v);
+                }
+            }
+
+            if (veranstaltungs.isEmpty()) {
                 throw new GueltigkeitException("Keine Veranstaltungen gefunden.");
             }
 
-            return veranstaltungen;
+            return veranstaltungs;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Veranstaltungsliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Veranstaltungsliste.", fehler);
         }
     }
 
@@ -83,7 +97,7 @@ public class Veranstaltungsservice {
             veranstaltungDAO.insertVeranstaltung(conn, v);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Speichern der Veranstaltung.", fehler);
+            throw new DatenbankException("Fehler beim Speichern der Veranstaltung.", fehler);
         }
     }
 }

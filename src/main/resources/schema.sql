@@ -35,9 +35,10 @@ create table Kleidung
 create table Buchungen
 (
     Buchung_ID   int auto_increment primary key,
-    VAT_ID       int references Veranstaltungen (VAT_ID),
-    Taenzer_ID   int references Taenzer (Taenzer_ID),
+    VAT_ID       int references Veranstaltungen (VAT_ID) not null,
+    Taenzer_ID   int references Taenzer (Taenzer_ID) not null,
     Kleid_ID     int references Kleidung (Kleid_ID) not null,
     TeilDesTeams boolean                            not null,
-    Gebuehr      decimal(10, 2)                     not null
+    Gebuehr      decimal(10, 2)                     not null,
+    CONSTRAINT uq_VAT_ID_Taenzer_ID unique (VAT_ID, Taenzer_ID)
 );

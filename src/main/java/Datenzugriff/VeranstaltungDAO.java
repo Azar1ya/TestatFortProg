@@ -14,7 +14,7 @@ import java.util.List;
 public class VeranstaltungDAO {
 
     /**
-     * Lädt alle Veranstaltungen aus der Datenbank, die mindestens eine Woche in der Zukunft liegen.
+     * Lädt alle Veranstaltungen aus der Datenbank.
      *
      * @param connection Die aktive Datenbankverbindung.
      * @return Eine Liste der kommenden Veranstaltungen.
@@ -23,24 +23,21 @@ public class VeranstaltungDAO {
     public List<Veranstaltung> ladeAlleVeranstaltungen(@NotNull Connection connection) throws SQLException {
         List<Veranstaltung> veranstaltungen = new ArrayList<>();
 
-        String sql = "SELECT * FROM VERANSTALTUNGEN WHERE Datum >= ?";
+        String sql = "SELECT * FROM VERANSTALTUNGEN";
 
-        try (PreparedStatement pstmt = connection.prepareStatement(sql)){
+        try (PreparedStatement pstmt = connection.prepareStatement(sql);
+             ResultSet resultSet = pstmt.executeQuery()){
 
-            LocalDate inEinerWoche = LocalDate.now().plusWeeks(1);
-            pstmt.setDate(1, Date.valueOf(inEinerWoche));
+            while (resultSet.next()) {
+                int vatID = resultSet.getInt("vat_ID");
+                String vatName = resultSet.getString("vat_Name");
+                LocalDate datum = resultSet.getDate("Datum").toLocalDate();
 
-            try (ResultSet resultSet = pstmt.executeQuery()){
-                while (resultSet.next()) {
-                    int vatID = resultSet.getInt("vat_ID");
-                    String vatName = resultSet.getString("vat_Name");
-                    LocalDate datum = resultSet.getDate("Datum").toLocalDate();
+                Veranstaltung veranstaltung = new Veranstaltung(vatID, vatName, datum);
 
-                    Veranstaltung veranstaltung = new Veranstaltung(vatID, vatName, datum);
-
-                    veranstaltungen.add(veranstaltung);
-                }
+                veranstaltungen.add(veranstaltung);
             }
+
         }
         return veranstaltungen;
     }
@@ -54,7 +51,7 @@ public class VeranstaltungDAO {
      */
     public void insertVeranstaltung(@NotNull Connection connection,
                                     @NotNull Veranstaltung v) throws SQLException {
-        String sql = "INSERT INTO VERANSTALTUNGEN (VAT_Name, Datum)" + "VALUES (?, ?)";
+        String sql = "INSERT INTO VERANSTALTUNGEN (VAT_Name, Datum)" + " VALUES (?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)){
             pstmt.setString(1, v.getVatName());
@@ -80,6 +77,7 @@ public class VeranstaltungDAO {
                 if (rs.next()) {
                     Veranstaltung veranstaltung = new Veranstaltung();
                     veranstaltung.setVatID(rs.getInt("vat_ID"));
+                    veranstaltung.setDatum(rs.getDate("datum").toLocalDate());
                     return veranstaltung;
                 }
             }
