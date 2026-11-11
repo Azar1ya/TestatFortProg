@@ -27,6 +27,12 @@ public class HauptMenu {
      * Startet die Endlosschleife des Hauptmenüs und verarbeitet die zentrale Navigation der Anwendung.
      */
     public void startHaupt(){
+        System.out.println("""
+                
+                Hinweis: Aus Gründen der Lesbarkeit wird in diesem Programm auf eine Gendersprache verzichtet.
+                Sämtliche Personenbezeichnungen gelten gleichermaßen für beide Geschlechter.""");
+        helferMenu.pausiere();
+
         boolean laufen = true;
 
         while (laufen) {

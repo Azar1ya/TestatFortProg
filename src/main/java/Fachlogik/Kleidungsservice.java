@@ -1,11 +1,16 @@
 package Fachlogik;
 
 import Modell.Kleidung;
+
 import Datenzugriff.DatabaseManager;
 import Datenzugriff.KleidungDAO;
+
 import Exception.GueltigkeitException;
+import Exception.KleidungsStatusException;
+import Exception.DatenbankException;
 
 import org.jetbrains.annotations.NotNull;
+
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
@@ -41,10 +46,9 @@ public class Kleidungsservice {
         // Es wird die Methode der DAO-Klasse aufgerufen und das Kleidungsstück in der DB gespeichert
         try (Connection conn = DatabaseManager.getConnection()) {
             kleidungDAO.insertKleidung(conn, kleidung);
-            System.out.println("Das Kleidungsstück wurde erfolgreich gespeichert!");
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Speichern der Kleidung.", fehler);
         }
     }
 
@@ -71,7 +75,7 @@ public class Kleidungsservice {
             return kleidungen;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Suchen der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Suchen der Kleidungsliste.", fehler);
         }
     }
 
@@ -87,27 +91,43 @@ public class Kleidungsservice {
     private void kleidungWertePruefen (@NotNull Kleidung kleidung) {
         // Die Überprüfung der in dem Objekt gespeicherten Werte vor der übergabe an die DAO-Klasse
         // boolean isGruppenKostüm wird nicht geprüft, da dieser nicht null sein darf und hat Default false
-        if (kleidung.getGroesse() == null ||
-                !List.of("xs", "s", "m", "l", "xl").contains(kleidung.getGroesse().trim().toLowerCase())) {
+
+        // 1. Größe prüfen
+        if (kleidung.getGroesse() == null || kleidung.getGroesse().isBlank()) {
+            throw new GueltigkeitException("Größe darf nicht leer sein!");
+        }
+
+        if (!List.of("xs", "s", "m", "l", "xl").contains(kleidung.getGroesse().trim().toLowerCase())) {
             throw new GueltigkeitException("Ungültige Größe!");
         }
 
-        if (kleidung.getGeschlecht() == null ||
-                !List.of("w", "m").contains(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
+        // 2. Geschlecht prüfen
+        if (kleidung.getGeschlecht() == null || kleidung.getGeschlecht().isBlank()) {
+            throw new GueltigkeitException("Geschlecht darf nicht leer sein!");
+        }
+
+        if (!List.of("w", "m").contains(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
             throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
-        if (kleidung.getKleidungsart() == null ||
-                !List.of("std", "lat").contains(kleidung.getKleidungsart().trim().substring(0, 3).toLowerCase())) {
-            throw new GueltigkeitException("Ungültige Kleidungsart!");
+        // 3. Kleidungsart prüfen und gleichzeitig auch richtig setzen
+        if (kleidung.getKleidungsart() == null || kleidung.getKleidungsart().isBlank()) {
+            throw new GueltigkeitException("Kleidungsart darf nicht leer sein!");
         }
 
-        // Die Eingaben der Größe, Geschlechts und Kleidungsartbezeichnung
-        // werden vor der Übergabe an DAO standardisiert
+        String art = kleidung.getKleidungsart().trim().toLowerCase();
+
+        if (art.startsWith("st")) {
+            kleidung.setKleidungsart("Std");
+        } else if (art.startsWith("la")) {
+            kleidung.setKleidungsart("Lat");
+        } else {
+            throw new GueltigkeitException("Unbekannte Kleidungsart: Bitte 'Standard' oder 'Latein' angeben.");
+        }
+
+        // 4. Die Eingaben der Größe und Geschlechts werden vor der Übergabe an DAO standardisiert
         kleidung.setGroesse(kleidung.getGroesse().trim().toUpperCase());
         kleidung.setGeschlecht(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase());
-        kleidung.setKleidungsart(kleidung.getKleidungsart().trim().substring(0, 1).toUpperCase()
-                + kleidung.getKleidungsart().trim().substring(1, 3).toLowerCase());
 
     }
 
@@ -130,7 +150,7 @@ public class Kleidungsservice {
             return kleidung;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Kleidungsliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Kleidungsliste.", fehler);
         }
     }
 
@@ -156,21 +176,23 @@ public class Kleidungsservice {
             }
 
             if (k1.isVerfuegbarkeit() == kleidung.isVerfuegbarkeit()) {
-                throw new GueltigkeitException("Das Kleidungsstück hat bereits die erwünschte Verfügbarkeit.");
+                if (k1.isVerfuegbarkeit()) {
+                    throw new KleidungsStatusException("Das Kleidungsstück ist bereits als 'verfügbar' markiert.");
+                } else {
+                    throw new KleidungsStatusException("Das Kleidungsstück ist bereits verliehen und aktuell nicht verfügbar.");
+                }
             }
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Kleidung.", fehler);
         }
-
 
         // Update
         try {
             kleidungDAO.updateVerfuegbarkeit(connection, kleidung);
-            System.out.println("Die Verfügbarkeit des Kleidungsstückes wurde erfolgreich geändert.");
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler bei dem Update der Verfügbarkeit.", fehler);
+            throw new DatenbankException("Fehler bei dem Update der Verfügbarkeit.", fehler);
         }
     }
 
@@ -185,7 +207,7 @@ public class Kleidungsservice {
             kleidungUpdateVerfuegbarkeit(connection, kleidung);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Update der Verfügbarkeit.", fehler);
+            throw new DatenbankException("Fehler beim Update der Verfügbarkeit.", fehler);
         }
     }
 }

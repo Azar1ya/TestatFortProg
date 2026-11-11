@@ -1,15 +1,19 @@
 package Fachlogik;
 
 import Datenzugriff.DatabaseManager;
-import Modell.Taenzer;
 import Datenzugriff.TaenzerDAO;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
+
+import Modell.Taenzer;
+
 import org.jetbrains.annotations.NotNull;
+import org.iban4j.*;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import org.iban4j.*;
 
 /**
  * Enthält die Fachlogik und Validierungsregeln für Tänzer,
@@ -42,7 +46,7 @@ public class TaenzerService {
             return taenzer;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Tänzerliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Tänzerliste.", fehler);
         }
     }
 
@@ -67,8 +71,11 @@ public class TaenzerService {
             throw new GueltigkeitException("Nachname darf nicht leer sein.");
         }
 
-        if (taenzer.getGeschlecht() == null ||
-                !List.of("w", "m").contains(taenzer.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
+        if (taenzer.getGeschlecht() == null || taenzer.getGeschlecht().isBlank()) {
+            throw new GueltigkeitException("Geschlecht darf nicht leer sein.");
+        }
+
+        if (!List.of("w", "m").contains(taenzer.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
             throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
@@ -95,7 +102,7 @@ public class TaenzerService {
             taenzerDAO.insertTaenzer(conn, taenzer);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim erfassen neuer Tänzer.", fehler);
+            throw new DatenbankException("Fehler beim erfassen neuer Tänzer.", fehler);
         }
     }
 
@@ -118,7 +125,7 @@ public class TaenzerService {
             return gefundenerTaenzer;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Datenbankfehler beim Laden der Tänzer.", fehler);
+            throw new DatenbankException("Datenbankfehler beim Laden der Tänzer.", fehler);
         }
     }
 
@@ -140,17 +147,16 @@ public class TaenzerService {
 
             // 2. Löschen versuchen
             taenzerDAO.deleteTaenzer(conn, taenzer.getTaenzerID());
-            System.out.println("Der Tänzer wurde gelöscht.");
 
         } catch (SQLException fehler) {
-        // Jeder SQL-Fehler hat einen normierten "SQLState" Code
-        // Codes, die mit "23" beginnen (wie 23503), stehen für Constraint-Verletzungen (Fremdschlüssel)
-        if (fehler.getSQLState() != null && fehler.getSQLState().startsWith("23")) {
-            throw new GueltigkeitException("Löschen abgelehnt: Der Tänzer hat noch eine aktive Buchung und darf nicht gelöscht werden.");
-        } else {
-            // Für alle anderen echten Systemfehler (Datenbank offline, Syntax-Fehler etc.)
-            throw new RuntimeException("Datenbankfehler beim Löschen des Tänzers: " + fehler.getMessage(), fehler);
-        }
+            // Jeder SQL-Fehler hat einen normierten "SQLState" Code
+            // Codes, die mit "23" beginnen (wie 23503), stehen für Constraint-Verletzungen (Fremdschlüssel)
+            if (fehler.getSQLState() != null && fehler.getSQLState().startsWith("23")) {
+                throw new GueltigkeitException("Löschen abgelehnt: Der Tänzer hat noch eine aktive Buchung und darf nicht gelöscht werden.");
+            } else {
+                // Für alle anderen echten Systemfehler (Datenbank offline, Syntax-Fehler etc.)
+                throw new DatenbankException("Datenbankfehler beim Löschen des Tänzers: " + fehler.getMessage(), fehler);
+            }
         }
     }
 }

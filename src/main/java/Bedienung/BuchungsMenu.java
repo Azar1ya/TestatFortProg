@@ -5,6 +5,7 @@ import Fachlogik.TaenzerService;
 import Modell.Buchung;
 import Modell.Kleidung;
 import Modell.Taenzer;
+import Exception.GueltigkeitException;
 
 /**
  * Steuert die komplexe Konsoleneingabe und Menüführung für die Erstellung und Anzeige von Buchungen.
@@ -68,8 +69,8 @@ public class BuchungsMenu {
      * Führt den Benutzer interaktiv durch den Prozess einer neuen Buchung (Veranstaltung, Tänzer, Kleidung).
      */
     public void manuellBuchungMachen (){
-        System.out.println("Hiermit können Sie eine Tänzerin/einen Tänzer zu einer Veranstaltung anmelden" +
-                " und ein Kleidungsstück an sie/ihn verleihen.");
+        System.out.println("Hiermit können Sie einen Tänzer zu einer Veranstaltung anmelden" +
+                " und ein Kleidungsstück an ihn verleihen.");
 
         Buchung buchung = new Buchung();
         Kleidung kleidung = new Kleidung();
@@ -77,7 +78,7 @@ public class BuchungsMenu {
 
         // Veranstaltungs-ID speichern
         veranstaltungsMenu.veranstaltungenListeAusgeben();
-        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem die Tänzerin/der Tänzer angemeldet werden soll, ein:");
+        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem der Tänzer angemeldet werden soll, ein:");
         buchung.setVatID(helferMenu.intEingeben());
 
         // Tänzer-ID speichern
@@ -86,12 +87,17 @@ public class BuchungsMenu {
         buchung.setTaenzerID(helferMenu.intEingeben());
 
         // Ob Tänzer im Team bei der Veranstaltung ist oder nicht
-        buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist die Tänzerin/der Tänzer teil eines Teams?"));
+        buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist der Tänzer teil eines Teams?"));
 
         // Das Kleidungsobjekt für die parametrisierte Suche vorbereiten
         // 1. Geschlecht herausfinden
         taenzer.setTaenzerID(buchung.getTaenzerID());
-        taenzer = taenzerService.getTaenzer(taenzer);
+        try {
+            taenzer = taenzerService.getTaenzer(taenzer);
+            System.out.println("Aktion erfolgreich durchgeführt!");
+        } catch (GueltigkeitException e) {
+            System.out.println("Fehler: " + e.getMessage());
+        }
         kleidung.setGeschlecht(taenzer.getGeschlecht());
 
         // 2. Größe abfragen; 3. Kleidungsart abfragen;
@@ -107,7 +113,6 @@ public class BuchungsMenu {
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> buchungsService.erstelleBuchung(buchung));
-        System.out.println("Die Buchung wurde erfolgreich gespeichert.");
     }
 
     /**

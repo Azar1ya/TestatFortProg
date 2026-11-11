@@ -1,19 +1,18 @@
 package Fachlogik;
 
-import Datenzugriff.DatabaseManager;
+import Datenzugriff.*;
 import Exception.GueltigkeitException;
+import Exception.BuchungBereitsVorhandenException;
+import Exception.DatenbankException;
+
 import Modell.Buchung;
 import Modell.Kleidung;
 import Modell.Taenzer;
 import Modell.Veranstaltung;
 
-import Datenzugriff.BuchungDAO;
-import Datenzugriff.TaenzerDAO;
-import Datenzugriff.VeranstaltungDAO;
 import org.jetbrains.annotations.NotNull;
 
-import module java.sql;
-
+import java.sql.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -26,14 +25,16 @@ import java.util.List;
 public class BuchungsService {
     private final BuchungDAO buchungDAO;
     private final TaenzerDAO taenzerDAO;
+    private final KleidungDAO kleidungDAO;
     private final VeranstaltungDAO veranstaltungDAO;
     private final Kleidungsservice kleidungsservice;
 
     public BuchungsService(BuchungDAO buchungDAO,
-                           TaenzerDAO taenzerDAO, VeranstaltungDAO veranstaltungDAO,
+                           TaenzerDAO taenzerDAO, KleidungDAO kleidungDAO, VeranstaltungDAO veranstaltungDAO,
                            Kleidungsservice kleidungsservice) {
         this.buchungDAO = buchungDAO;
         this.taenzerDAO = taenzerDAO;
+        this.kleidungDAO = kleidungDAO;
         this.veranstaltungDAO = veranstaltungDAO;
         this.kleidungsservice = kleidungsservice;
     }
@@ -59,7 +60,7 @@ public class BuchungsService {
 
             try {
 
-                //Schritt 1: Prüfen, ob alle IDs vorhanden sind
+                // 1. Prüfen, ob alle IDs vorhanden sind
                 Taenzer taenzer = taenzerDAO.findeTaenzerNachId(conn, buchung.getTaenzerID());
                 if (taenzer == null) {
                     throw new GueltigkeitException("Tänzer mit angegebenen ID wurde nicht gefunden.");
@@ -70,28 +71,48 @@ public class BuchungsService {
                     throw new GueltigkeitException("Veranstaltung mit angegebenen ID wurde nicht gefunden.");
                 }
 
+                // 2. Prüfen, ob die Veranstaltung mindestens eine Woche im Voraus liegt
                 if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1))){
                     throw new GueltigkeitException("Die Anmeldung zu einer Veranstaltung soll " +
                             "mindestens eine Woche vorher erfolgen.");
                 }
 
+                // 3. Prüfen, dass ein Tänzer nicht doppelt zu einer Veranstaltung angemeldet wird
                 Buchung buchung1 = buchungDAO.findeBuchungNachTaenzerUndVAT(conn, buchung);
                 if (buchung1 != null) {
-                    throw new GueltigkeitException("Eine Tänzerin/ein Tänzer darf nicht zwei Mal" +
+                    throw new BuchungBereitsVorhandenException("Ein Tänzer darf nicht zwei Mal" +
                             " für eine Veranstaltung angemeldet werden.");
                 }
 
+                // 4. Prüfen, dass das Geschlecht und Zugehörigkeit der Tanzgruppe bei Tänzer und Kleidung stimmen
+                Kleidung kleidung = kleidungDAO.findeKleidungNachId(conn, buchung.getKleidID());
+
+                if (!taenzer.getGeschlecht().equalsIgnoreCase(kleidung.getGeschlecht())) {
+                    throw new GueltigkeitException("Das Geschlecht des Tänzers passt nicht zum gewählten Kleidungsstück.");
+                }
+
+                if (buchung.isTeilDesTeams() != kleidung.isGruppenKostuem()) {
+                    if (!buchung.isTeilDesTeams()) {
+                        throw new GueltigkeitException("Einzeltänzer müssen zwingend Einzelkostüme buchen.");
+                    }
+                    else {
+                        throw new GueltigkeitException("Team-Mitglieder müssen zwingend ein Gruppenkostüm wählen.");
+                    }
+                }
+
+                // 5. Gebühren setzen
                 BigDecimal gebuehr = BigDecimal.valueOf((buchung.isTeilDesTeams()) ? 0.00 : 50.00);
                 buchung.setGebuehr(gebuehr);
 
-                Kleidung kleidung = new Kleidung(buchung.getKleidID(), false);
+                // 6. Eigentliche Transaktion durchführen
+                kleidung.setVerfuegbarkeit(false);
                 kleidungsservice.kleidungUpdateVerfuegbarkeit(conn, kleidung);
                 buchungDAO.insertBuchung(conn, buchung);
                 conn.commit();
             }
             catch (SQLException fehler) {
                 conn.rollback();
-                throw new RuntimeException("Fehler beim Speichern der Buchung.", fehler);
+                throw new DatenbankException("Fehler beim Speichern der Buchung.", fehler);
             }
             catch (Exception e) {
                 conn.rollback();
@@ -102,7 +123,7 @@ public class BuchungsService {
             }
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Speichern der Buchung.", fehler);
+            throw new DatenbankException("Fehler beim Speichern der Buchung.", fehler);
         }
     }
 
@@ -125,7 +146,7 @@ public class BuchungsService {
             return buchungen;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Buchungsliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Buchungsliste.", fehler);
         }
     }
 }

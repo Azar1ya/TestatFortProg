@@ -65,7 +65,6 @@ public class VeranstaltungsMenu {
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> veranstaltungsservice.registriereVeranstaltung(veranstaltung));
-        System.out.println("Die Veranstaltung wurde erfolgreich gespeichert.");
     }
 
     /**

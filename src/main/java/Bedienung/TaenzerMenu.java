@@ -2,6 +2,7 @@ package Bedienung;
 
 import Modell.Taenzer;
 import Fachlogik.TaenzerService;
+import Exception.GueltigkeitException;
 
 /**
  * Steuert die interaktive Konsoleneingabe und Menüführung für die Verwaltung der Tänzer.
@@ -39,7 +40,7 @@ public class TaenzerMenu {
                     break;
                 case 2:
                     manuellTaenzerRegistrieren();
-                    helferMenu.intEingeben();
+                    helferMenu.pausiere();
                     break;
                 case 3:
                     loescheTaenzer();
@@ -61,18 +62,17 @@ public class TaenzerMenu {
     public void manuellTaenzerRegistrieren (){
         System.out.println("Hiermit können Sie einen neuen Tänzer im System Registrieren.");
 
-        String vorname = helferMenu.textEingeben("Bitte tragen Sie den Vornamen der Tänzerin/des Tänzers ein:");
-        String nachname = helferMenu.textEingeben("Bitte tragen Sie den Nachnamen der Tänzerin/des Tänzers ein:");
+        String vorname = helferMenu.textEingeben("Bitte tragen Sie den Vornamen des Tänzers ein:");
+        String nachname = helferMenu.textEingeben("Bitte tragen Sie den Nachnamen des Tänzers ein:");
         String geschlecht = helferMenu.waehleAusListe("Bitte wählen Sie das Geschlecht aus:", GESCHLECHTE);
-        String iban = helferMenu.textEingeben("Bitte tragen Sie die IBAN der Tänzerin/des Tänzers ein:");
+        String iban = helferMenu.textEingeben("Bitte tragen Sie die IBAN des Tänzers ein:");
 
         Taenzer taenzer = new Taenzer(vorname, nachname, geschlecht, iban);
 
-        System.out.println("Sie registrieren folgende Tänzerin/folgenden Tänzer:" + taenzer);
+        System.out.println("Sie registrieren folgenden Tänzer:" + taenzer);
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> taenzerService.registriereTaenzer(taenzer));
-        System.out.println("Der Tänzer wurde erfolgreich gespeichert.");
     }
 
     /**
@@ -96,7 +96,12 @@ public class TaenzerMenu {
         Taenzer taenzer = new Taenzer();
         taenzer.setTaenzerID(helferMenu.intEingeben());
 
-        taenzerService.taenzerLoeschen(taenzer);
-        System.out.println("Der Tänzer wurde gelöscht.");
+        try {
+            taenzerService.taenzerLoeschen(taenzer);
+            System.out.println("Aktion erfolgreich durchgeführt!");
+        } catch (GueltigkeitException e) {
+            System.out.println("Fehler: " + e.getMessage());
+        }
+        System.out.println("Der Tänzer wurde erfolgreich gelöscht.");
     }
 }

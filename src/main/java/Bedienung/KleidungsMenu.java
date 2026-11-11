@@ -2,6 +2,7 @@ package Bedienung;
 
 import Modell.Kleidung;
 import Fachlogik.Kleidungsservice;
+import Exception.GueltigkeitException;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -76,7 +77,6 @@ public class KleidungsMenu {
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> kleidungsservice.registriereKleidung(kleid));
-        System.out.println("Das neue Kleidungsstück wurde erfolgreich gespeichert.");
     }
 
     /**
@@ -95,7 +95,7 @@ public class KleidungsMenu {
      * @param kleidung Ein Kleidung-Objekt, dessen Attribute als Filterkriterien für die Datenbankabfrage dienen.
      */
     public void parametrisierteKleidungListeAusgeben (@NotNull Kleidung kleidung) {
-        helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke sind in der Datenbank registriert:",
+        helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke, entsprechend Ihren Eingaben, sind in der Datenbank registriert:",
                 "%-5s | %-20s | %-9s | %-5s | %-10s | %-12s | %-13s%n", new Object[]{"ID", "Beschreibung",
                         "Verfügbar", "Größe", "Geschlecht", "Kleidungsart", "Gruppenkostüm"},
                 () -> kleidungsservice.sucheKleidungFuerBuchung(kleidung));
@@ -115,7 +115,11 @@ public class KleidungsMenu {
 
         Kleidung kleidung = new Kleidung(kleidID, verfuegbarkeit);
 
-        kleidungsservice.kleidungUpdateVerfuegbarkeit(kleidung);
+        try {
+            kleidungsservice.kleidungUpdateVerfuegbarkeit(kleidung);
+        } catch (GueltigkeitException e) {
+            System.out.println("Fehler: " + e.getMessage());
+        }
         System.out.println("Die Verfügbarkeit wurde erfolgreich geändert.");
     }
 }
