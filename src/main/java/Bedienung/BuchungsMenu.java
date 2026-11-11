@@ -5,7 +5,12 @@ import Fachlogik.TaenzerService;
 import Modell.Buchung;
 import Modell.Kleidung;
 import Modell.Taenzer;
+import Exception.GueltigkeitException;
 
+/**
+ * Steuert die komplexe Konsoleneingabe und Menüführung für die Erstellung und Anzeige von Buchungen.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class BuchungsMenu {
     private static final String[] GROESSEN = {"XS", "S", "M", "L", "XL"};
     private static final String[] KLEIDUNGSARTEN = {"Std (Standard)", "Lat (Latina)"};
@@ -28,6 +33,9 @@ public class BuchungsMenu {
         this.taenzerService = taenzerService;
     }
 
+    /**
+     * Startet die Endlosschleife des Buchungsmenüs und verarbeitet die Benutzerauswahl.
+     */
     public void startBuchung(){
         boolean backToHauptMenu = true;
 
@@ -41,25 +49,28 @@ public class BuchungsMenu {
             switch (helferMenu.intEingeben()) {
                 case 1:
                     buchungenListeAusgeben();
+                    helferMenu.pausiere();
                     break;
                 case 2:
                     manuellBuchungMachen();
+                    helferMenu.pausiere();
                     break;
                 case 0:
                     backToHauptMenu = false;
                     break;
                 default:
                     System.out.println("Ungültige Eingabe. Bitte versuchen Sie es noch einmal.");
+                    helferMenu.pausiere();
             }
         }
     }
 
     /**
-     *
+     * Führt den Benutzer interaktiv durch den Prozess einer neuen Buchung (Veranstaltung, Tänzer, Kleidung).
      */
     public void manuellBuchungMachen (){
-        System.out.println("Hiermit können Sie eine Tänzerin/einen Tänzer zu einer Veranstaltung anmelden" +
-                " und ein Kleidungsstück an sie/ihn verleihen.");
+        System.out.println("Hiermit können Sie einen Tänzer zu einer Veranstaltung anmelden" +
+                " und ein Kleidungsstück an ihn verleihen.");
 
         Buchung buchung = new Buchung();
         Kleidung kleidung = new Kleidung();
@@ -67,7 +78,7 @@ public class BuchungsMenu {
 
         // Veranstaltungs-ID speichern
         veranstaltungsMenu.veranstaltungenListeAusgeben();
-        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem die Tänzerin/der Tänzer angemeldet werden soll, ein:");
+        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem der Tänzer angemeldet werden soll, ein:");
         buchung.setVatID(helferMenu.intEingeben());
 
         // Tänzer-ID speichern
@@ -76,12 +87,17 @@ public class BuchungsMenu {
         buchung.setTaenzerID(helferMenu.intEingeben());
 
         // Ob Tänzer im Team bei der Veranstaltung ist oder nicht
-        buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist die Tänzerin/der Tänzer teil eines Teams?"));
+        buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist der Tänzer teil eines Teams?"));
 
         // Das Kleidungsobjekt für die parametrisierte Suche vorbereiten
         // 1. Geschlecht herausfinden
         taenzer.setTaenzerID(buchung.getTaenzerID());
-        taenzer = taenzerService.getTaenzer(taenzer);
+        try {
+            taenzer = taenzerService.getTaenzer(taenzer);
+            System.out.println("Aktion erfolgreich durchgeführt!");
+        } catch (GueltigkeitException e) {
+            System.out.println("Fehler: " + e.getMessage());
+        }
         kleidung.setGeschlecht(taenzer.getGeschlecht());
 
         // 2. Größe abfragen; 3. Kleidungsart abfragen;
@@ -100,11 +116,11 @@ public class BuchungsMenu {
     }
 
     /**
-     *
+     * Ruft alle bestehenden Buchungen ab und stellt sie formatiert als Tabelle in der Konsole dar.
      */
     public void buchungenListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Buchungen sind in der Datenbank registriert:",
-                "%-6s | %-9s | %-11s | %-14s | %-6s%n", new Object[]{"Vat_ID", "Tänzer_ID", "Kleid_ID",
+                "%-10s | %-6s | %-9s | %-11s | %-14s | %-6s%n", new Object[]{"Buchung_ID", "Vat_ID", "Tänzer_ID", "Kleid_ID",
                         "Teil des Teams", "Gebühr"}, buchungsService::buchungenListePruefen);
     }
 }

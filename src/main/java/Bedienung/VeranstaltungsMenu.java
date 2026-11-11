@@ -5,6 +5,10 @@ import Fachlogik.Veranstaltungsservice;
 
 import java.time.LocalDate;
 
+/**
+ * Steuert die Konsoleneingaben und Menüführung für die Verwaltung von Veranstaltungen.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class VeranstaltungsMenu {
     private final HelferMenu helferMenu;
     private final Veranstaltungsservice veranstaltungsservice;
@@ -14,6 +18,9 @@ public class VeranstaltungsMenu {
         this.veranstaltungsservice = veranstaltungsservice;
     }
 
+    /**
+     * Startet die Endlosschleife des Veranstaltungsmenüs und verarbeitet die Benutzerauswahl.
+     */
     public void startVeranstaltungen(){
         boolean backToHauptMenu = true;
 
@@ -27,21 +34,24 @@ public class VeranstaltungsMenu {
             switch (helferMenu.intEingeben()) {
                 case 1:
                     veranstaltungenListeAusgeben();
+                    helferMenu.pausiere();
                     break;
                 case 2:
                     manuellVeranstaltungRegistrieren();
+                    helferMenu.pausiere();
                     break;
                 case 0:
                     backToHauptMenu = false;
                     break;
                 default:
                     System.out.println("Ungültige Eingabe. Bitte versuchen Sie es noch einmal.");
+                    helferMenu.pausiere();
             }
         }
     }
 
     /**
-     *
+     * Führt den Benutzer interaktiv durch den Prozess, um eine neue Veranstaltung anzulegen.
      */
     public void manuellVeranstaltungRegistrieren (){
         System.out.println("Hiermit können Sie eine neue Veranstaltung im System Registrieren.");
@@ -58,7 +68,7 @@ public class VeranstaltungsMenu {
     }
 
     /**
-     *
+     * Ruft alle Veranstaltungen ab und stellt sie formatiert als Tabelle in der Konsole dar.
      */
     public void veranstaltungenListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Veranstaltungen sind in der Datenbank registriert:",

@@ -1,7 +1,6 @@
 package Datenzugriff;
 
 import Modell.Buchung;
-import Modell.Taenzer;
 import org.jetbrains.annotations.NotNull;
 
 import java.math.BigDecimal;
@@ -12,18 +11,29 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stellt Datenbankoperationen (CRUD) für die Entität 'Buchung' bereit.
+ */
 public class BuchungDAO {
 
     public BuchungDAO(){
     }
 
-    public void insertBuchung(@NotNull Connection connection, Buchung b) throws SQLException {
-        String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) VALUES (?, ?, ?, ?, ?)";
+    /**
+     * Speichert eine neue Buchung in der Datenbank.
+     *
+     * @param connection Die aktive Datenbankverbindung.
+     * @param b Das zu speichernde Buchung-Objekt.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public void insertBuchung(@NotNull Connection connection, @NotNull Buchung b) throws SQLException {
+        String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) " +
+                "VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setLong(1, b.getVatID());
-            pstmt.setLong(2, b.getTaenzerID());
-            pstmt.setLong(3, b.getKleidID());
+            pstmt.setInt(1, b.getVatID());
+            pstmt.setInt(2, b.getTaenzerID());
+            pstmt.setInt(3, b.getKleidID());
             pstmt.setBoolean(4, b.isTeilDesTeams());
             pstmt.setBigDecimal(5, b.getGebuehr());
 
@@ -31,7 +41,14 @@ public class BuchungDAO {
         }
     }
 
-    public List<Buchung> ladeAlleBuchungen(Connection connection) throws SQLException {
+    /**
+     * Lädt alle vorhandenen Buchungen aus der Datenbank.
+     *
+     * @param connection Die aktive Datenbankverbindung.
+     * @return Eine Liste aller Buchungen. Ist die Tabelle leer, wird eine leere Liste zurückgegeben.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public List<Buchung> ladeAlleBuchungen(@NotNull Connection connection) throws SQLException {
         List<Buchung> buchungen = new ArrayList<>();
 
         String sql = "SELECT * FROM BUCHUNGEN";
@@ -40,13 +57,14 @@ public class BuchungDAO {
              ResultSet resultSet = pstmt.executeQuery()){
 
             while (resultSet.next()) {
+                int buchungID = resultSet.getInt("BUCHUNG_ID");
                 int vatID = resultSet.getInt("VAT_ID");
                 int taenzerID = resultSet.getInt("TAENZER_ID");
                 int kleidID = resultSet.getInt("KLEID_ID");
                 boolean teilDesTeams = resultSet.getBoolean("TEILDESTEAMS");
                 BigDecimal gebuehr = resultSet.getBigDecimal("GEBUEHR");
 
-                Buchung buchung = new Buchung(vatID, taenzerID, kleidID, teilDesTeams, gebuehr);
+                Buchung buchung = new Buchung(buchungID, vatID, taenzerID, kleidID, teilDesTeams, gebuehr);
 
                 buchungen.add(buchung);
             }
@@ -54,22 +72,15 @@ public class BuchungDAO {
         return buchungen;
     }
 
-    public Buchung findeBuchungNachId(Connection conn, int buchung_ID) throws SQLException {
-        String sql = "SELECT * FROM BUCHUNGEN WHERE BUCHUNG_ID = ?";
-        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setInt(1, buchung_ID);
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Buchung buchung = new Buchung();
-                    buchung.setBuchungID(rs.getInt("Buchung_ID"));
-                    return buchung;
-                }
-            }
-        }
-        return null;
-    }
-
-    public Buchung findeBuchungNachTaenzerUndVAT(Connection conn, Buchung buchung) throws SQLException {
+    /**
+     * Prüft, ob für die angegebene Kombination aus Tänzer und Veranstaltung bereits eine Buchung existiert.
+     *
+     * @param conn Die aktive Datenbankverbindung.
+     * @param buchung Ein Buchung-Objekt, das die zu prüfende Taenzer-ID und Veranstaltung-ID enthält.
+     * @return Die gefundene Buchung, falls der Tänzer bereits angemeldet ist, ansonsten null.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public Buchung findeBuchungNachTaenzerUndVAT(@NotNull Connection conn, @NotNull Buchung buchung) throws SQLException {
         String sql = "SELECT * FROM BUCHUNGEN WHERE Taenzer_ID = ? and VAT_ID = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, buchung.getTaenzerID());

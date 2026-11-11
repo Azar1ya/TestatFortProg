@@ -1,16 +1,25 @@
 package Fachlogik;
 
 import Datenzugriff.DatabaseManager;
-import Modell.Taenzer;
 import Datenzugriff.TaenzerDAO;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
+
+import Modell.Taenzer;
+
 import org.jetbrains.annotations.NotNull;
+import org.iban4j.*;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
-import org.iban4j.*;
 
+/**
+ * Enthält die Fachlogik und Validierungsregeln für Tänzer,
+ * bevor diese an die Datenbank (DAO) weitergegeben oder von dort geladen werden.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class TaenzerService {
     private final TaenzerDAO taenzerDAO;
 
@@ -18,6 +27,13 @@ public class TaenzerService {
         this.taenzerDAO = taenzerDAO;
     }
 
+    /**
+     * Lädt alle Tänzer aus der Datenbank und prüft, ob die Liste leer ist.
+     *
+     * @return Eine Liste aller Tänzer.
+     * @throws GueltigkeitException Falls sich aktuell keine Tänzer in der Datenbank befinden.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
     public List<Taenzer> taenzerListePruefen() {
 
         try (Connection conn = DatabaseManager.getConnection()) {
@@ -30,11 +46,22 @@ public class TaenzerService {
             return taenzer;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Tänzerliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Tänzerliste.", fehler);
         }
     }
 
-    public void registriereTaenzer(@org.jetbrains.annotations.NotNull Taenzer taenzer) {
+    /**
+     * Validiert die Eingabedaten eines neuen Tänzers und speichert diese bei Gültigkeit.
+     * Es gelten folgende Geschäftsregeln:
+     * - Der Vorname/Nachname oder die IBAN dürfen nicht leer sein.
+     * - Geschlecht soll einen gültigen Wert ('w' oder 'm') sein.
+     * - Die IBAN muss mit 'DE' beginnen und das gültige Format haben.
+     *
+     * @param taenzer Das zu prüfende und speichernde Taenzer-Objekt. Darf nicht null sein.
+     * @throws GueltigkeitException Falls eine der Validierungsregeln verletzt wird.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public void registriereTaenzer(@NotNull Taenzer taenzer) {
 
         if (taenzer.getVorname() == null || taenzer.getVorname().isBlank()) {
             throw new GueltigkeitException("Vorname darf nicht leer sein.");
@@ -44,8 +71,11 @@ public class TaenzerService {
             throw new GueltigkeitException("Nachname darf nicht leer sein.");
         }
 
-        if (taenzer.getGeschlecht() == null ||
-                !List.of("w", "m").contains(taenzer.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
+        if (taenzer.getGeschlecht() == null || taenzer.getGeschlecht().isBlank()) {
+            throw new GueltigkeitException("Geschlecht darf nicht leer sein.");
+        }
+
+        if (!List.of("w", "m").contains(taenzer.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
             throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
@@ -72,11 +102,19 @@ public class TaenzerService {
             taenzerDAO.insertTaenzer(conn, taenzer);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim erfassen neuer Tänzer.", fehler);
+            throw new DatenbankException("Fehler beim erfassen neuer Tänzer.", fehler);
         }
     }
 
-    public Taenzer getTaenzer(Taenzer taenzer) {
+    /**
+     * Sucht einen bestimmten Tänzer anhand der ID in der Datenbank und prüft, ob er existiert.
+     *
+     * @param taenzer Ein Taenzer-Objekt, das die gesuchte ID enthält. Darf nicht null sein.
+     * @return Das vollständige, aus der Datenbank geladene Taenzer-Objekt.
+     * @throws GueltigkeitException Falls kein Tänzer mit der übergebenen ID existiert.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public Taenzer getTaenzer(@NotNull Taenzer taenzer) {
         try (Connection conn = DatabaseManager.getConnection()){
             Taenzer gefundenerTaenzer = taenzerDAO.findeTaenzerNachId(conn, taenzer.getTaenzerID());
 
@@ -87,7 +125,38 @@ public class TaenzerService {
             return gefundenerTaenzer;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Tänzer.", fehler);
+            throw new DatenbankException("Datenbankfehler beim Laden der Tänzer.", fehler);
+        }
+    }
+
+    /**
+     * Löscht einen Tänzer aus der Datenbank, sofern dieser keine aktiven Buchungen hat.
+     *
+     * @param taenzer Ein Taenzer-Objekt, das die zu löschende ID enthält. Darf nicht null sein.
+     * @throws GueltigkeitException Wenn der Tänzer nicht existiert oder aufgrund
+     * aktiver Buchungen (Fremdschlüssel) nicht gelöscht werden darf.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public void taenzerLoeschen(@NotNull Taenzer taenzer) {
+        try (Connection conn = DatabaseManager.getConnection()) {
+            // 1. Prüfen, ob der Tänzer überhaupt existiert
+            Taenzer taenzer1 = taenzerDAO.findeTaenzerNachId(conn, taenzer.getTaenzerID());
+            if (taenzer1 == null) {
+                throw new GueltigkeitException("Ein Tänzer mit dieser ID existiert nicht.");
+            }
+
+            // 2. Löschen versuchen
+            taenzerDAO.deleteTaenzer(conn, taenzer.getTaenzerID());
+
+        } catch (SQLException fehler) {
+            // Jeder SQL-Fehler hat einen normierten "SQLState" Code
+            // Codes, die mit "23" beginnen (wie 23503), stehen für Constraint-Verletzungen (Fremdschlüssel)
+            if (fehler.getSQLState() != null && fehler.getSQLState().startsWith("23")) {
+                throw new GueltigkeitException("Löschen abgelehnt: Der Tänzer hat noch eine aktive Buchung und darf nicht gelöscht werden.");
+            } else {
+                // Für alle anderen echten Systemfehler (Datenbank offline, Syntax-Fehler etc.)
+                throw new DatenbankException("Datenbankfehler beim Löschen des Tänzers: " + fehler.getMessage(), fehler);
+            }
         }
     }
 }

@@ -1,14 +1,25 @@
 package Fachlogik;
 
 import Modell.Kleidung;
+
 import Datenzugriff.DatabaseManager;
 import Datenzugriff.KleidungDAO;
+
 import Exception.GueltigkeitException;
+import Exception.KleidungsStatusException;
+import Exception.DatenbankException;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
+/**
+ * Enthält die Fachlogik und Validierungsregeln für Kleidung,
+ * bevor diese an die Datenbank (DAO) weitergegeben oder von dort geladen werden.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class Kleidungsservice {
     private final KleidungDAO kleidungDAO;
     public Kleidungsservice(KleidungDAO kleidungDAO) {
@@ -16,14 +27,15 @@ public class Kleidungsservice {
     }
 
     /**
-     * Überprüft die Fachregeln für ein neues Kleidungsstück, standardisiert die
+     * Überprüft die Fachregeln für ein neues Kleidungsstück
+     * (zum einen, dass die Beschreibung nicht leer sein darf), standardisiert die
      * Formatierung der Eingaben und speichert es in der Datenbank.
      *
      * @param kleidung Das zu registrierende Kleidungsstück mit den Benutzereingaben.
-     * @throws GueltigkeitException Wenn die Eingaben ungültig sind.
-     * @throws RuntimeException Wenn ein technischer Fehler beim Speichern in der Datenbank auftritt.
+     * @throws GueltigkeitException Für den Fall, wenn die Beschreibung leer ist.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
-    public void registriereKleidung(@org.jetbrains.annotations.NotNull Kleidung kleidung) {
+    public void registriereKleidung(@NotNull Kleidung kleidung) {
 
         if (kleidung.getBeschreibung() == null || kleidung.getBeschreibung().isBlank()) {
             throw new GueltigkeitException("Die Beschreibung darf nicht leer sein!");
@@ -36,7 +48,7 @@ public class Kleidungsservice {
             kleidungDAO.insertKleidung(conn, kleidung);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Speichern der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Speichern der Kleidung.", fehler);
         }
     }
 
@@ -45,10 +57,10 @@ public class Kleidungsservice {
      * Setzt den Suchfilter standardmäßig auf verfügbare Kleidung.
      *
      * @param kleidung Ein Kleidungsstück-Objekt, das als Filterkriterium (Größe, Geschlecht, Art) dient.
-     * @throws GueltigkeitException Wenn die Eingaben ungültig sind
-     * @throws RuntimeException Wenn ein Datenbankfehler auftritt.
+     * @throws GueltigkeitException Falls das Kleidungsstück nicht gefunden wird.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
-    public List<Kleidung> sucheKleidungFuerBuchung( Kleidung kleidung) {
+    public List<Kleidung> sucheKleidungFuerBuchung(@NotNull Kleidung kleidung) {
         kleidung.setVerfuegbarkeit(true);
 
         kleidungWertePruefen(kleidung);
@@ -63,7 +75,7 @@ public class Kleidungsservice {
             return kleidungen;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Suchen der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Suchen der Kleidungsliste.", fehler);
         }
     }
 
@@ -72,38 +84,59 @@ public class Kleidungsservice {
      * eines Kleidungsstücks (Größe, Geschlecht, Kleidungsart).
      *
      * @param kleidung Das zu prüfende Kleidungsstück.
-     * @throws GueltigkeitException Wenn ein Parameter fehlt oder nicht den definierten Fachregeln entspricht.
+     * @throws GueltigkeitException Für den Fall, wenn ein Parameter fehlt
+     * oder nicht den definierten Fachregeln entspricht.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
-    private void kleidungWertePruefen (Kleidung kleidung) {
+    private void kleidungWertePruefen (@NotNull Kleidung kleidung) {
         // Die Überprüfung der in dem Objekt gespeicherten Werte vor der übergabe an die DAO-Klasse
         // boolean isGruppenKostüm wird nicht geprüft, da dieser nicht null sein darf und hat Default false
-        if (kleidung.getGroesse() == null ||
-                !List.of("xs", "s", "m", "l", "xl").contains(kleidung.getGroesse().trim().toLowerCase())) {
+
+        // 1. Größe prüfen
+        if (kleidung.getGroesse() == null || kleidung.getGroesse().isBlank()) {
+            throw new GueltigkeitException("Größe darf nicht leer sein!");
+        }
+
+        if (!List.of("xs", "s", "m", "l", "xl").contains(kleidung.getGroesse().trim().toLowerCase())) {
             throw new GueltigkeitException("Ungültige Größe!");
         }
 
-        if (kleidung.getGeschlecht() == null ||
-                !List.of("w", "m").contains(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
+        // 2. Geschlecht prüfen
+        if (kleidung.getGeschlecht() == null || kleidung.getGeschlecht().isBlank()) {
+            throw new GueltigkeitException("Geschlecht darf nicht leer sein!");
+        }
+
+        if (!List.of("w", "m").contains(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase())) {
             throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
-        if (kleidung.getKleidungsart() == null ||
-                !List.of("std", "lat").contains(kleidung.getKleidungsart().trim().substring(0, 3).toLowerCase())) {
-            throw new GueltigkeitException("Ungültige Kleidungsart!");
+        // 3. Kleidungsart prüfen und gleichzeitig auch richtig setzen
+        if (kleidung.getKleidungsart() == null || kleidung.getKleidungsart().isBlank()) {
+            throw new GueltigkeitException("Kleidungsart darf nicht leer sein!");
         }
 
-        // Die Eingaben der Größe, Geschlechts und Kleidungsartbezeichnung
-        // werden vor der Übergabe an DAO standardisiert
+        String art = kleidung.getKleidungsart().trim().toLowerCase();
+
+        if (art.startsWith("st")) {
+            kleidung.setKleidungsart("Std");
+        } else if (art.startsWith("la")) {
+            kleidung.setKleidungsart("Lat");
+        } else {
+            throw new GueltigkeitException("Unbekannte Kleidungsart: Bitte 'Standard' oder 'Latein' angeben.");
+        }
+
+        // 4. Die Eingaben der Größe und Geschlechts werden vor der Übergabe an DAO standardisiert
         kleidung.setGroesse(kleidung.getGroesse().trim().toUpperCase());
         kleidung.setGeschlecht(kleidung.getGeschlecht().trim().substring(0, 1).toLowerCase());
-        kleidung.setKleidungsart(kleidung.getKleidungsart().trim().substring(0, 1).toUpperCase()
-                + kleidung.getKleidungsart().trim().substring(1, 3).toLowerCase());
 
     }
 
     /**
+     * Lädt alle Kleidungsstücke aus der Datenbank und prüft, ob der Bestand leer ist.
      *
-     * @return
+     * @return Eine Liste aller registrierten Kleidungsstücke.
+     * @throws GueltigkeitException Falls sich keine Kleidung in der Datenbank befindet.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Kleidung> kleidungListePruefen() {
 
@@ -117,17 +150,23 @@ public class Kleidungsservice {
             return kleidung;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Kleidungsliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Kleidungsliste.", fehler);
         }
     }
 
     /**
+     * Validiert und aktualisiert die Verfügbarkeit eines Kleidungsstücks.
+     * Es gelten folgende Geschäftsregeln:
+     * - Das Kleidungsstück muss unter der übergebenen ID existieren.
+     * - Die neue Verfügbarkeit muss sich vom aktuellen Zustand in der Datenbank unterscheiden.
      *
-     * @param connection
-     * @param kleidung
+     * @param connection Die aktive Datenbankverbindung.
+     * @param kleidung Das Kleidung-Objekt mit der ID und dem neuen Status. Darf nicht null sein.
+     * @throws GueltigkeitException Falls eine der Validierungsregeln verletzt wird.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
-    public void kleidungUpdateVerfuegbarkeit(@org.jetbrains.annotations.NotNull Connection connection,
-                                             @org.jetbrains.annotations.NotNull Kleidung kleidung) {
+    public void kleidungUpdateVerfuegbarkeit(@NotNull Connection connection,
+                                             @NotNull Kleidung kleidung) {
         // Prüfung der Werte
         try {
             Kleidung k1 = kleidungDAO.findeKleidungNachId(connection, kleidung.getKleidID());
@@ -137,33 +176,38 @@ public class Kleidungsservice {
             }
 
             if (k1.isVerfuegbarkeit() == kleidung.isVerfuegbarkeit()) {
-                throw new GueltigkeitException("Das Kleidungsstück hat bereits die erwünschte Verfügbarkeit.");
+                if (k1.isVerfuegbarkeit()) {
+                    throw new KleidungsStatusException("Das Kleidungsstück ist bereits als 'verfügbar' markiert.");
+                } else {
+                    throw new KleidungsStatusException("Das Kleidungsstück ist bereits verliehen und aktuell nicht verfügbar.");
+                }
             }
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Kleidung.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Kleidung.", fehler);
         }
-
 
         // Update
         try {
             kleidungDAO.updateVerfuegbarkeit(connection, kleidung);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler bei dem Update der Verfügbarkeit.", fehler);
+            throw new DatenbankException("Fehler bei dem Update der Verfügbarkeit.", fehler);
         }
     }
 
     /**
+     * Baut eine Datenbankverbindung auf und delegiert das Update der Verfügbarkeit an die Hauptmethode.
      *
-     * @param kleidung
+     * @param kleidung Das Kleidung-Objekt mit der ID und dem neuen Status. Darf nicht null sein.
+     * @throws RuntimeException Falls ein Fehler beim Verbindungsaufbau oder Update auftritt.
      */
-    public void kleidungUpdateVerfuegbarkeit(@org.jetbrains.annotations.NotNull Kleidung kleidung) {
+    public void kleidungUpdateVerfuegbarkeit(@NotNull Kleidung kleidung) {
         try (Connection connection = DatabaseManager.getConnection()){
             kleidungUpdateVerfuegbarkeit(connection, kleidung);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Update der Verfügbarkeit.", fehler);
+            throw new DatenbankException("Fehler beim Update der Verfügbarkeit.", fehler);
         }
     }
 }

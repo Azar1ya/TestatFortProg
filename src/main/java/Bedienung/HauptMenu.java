@@ -2,6 +2,11 @@ package Bedienung;
 
 // TODO automatische Erstellung von DB und Verbindung zu dieser
 
+/**
+ * Das zentrale Navigationsmenü der Anwendung.
+ * Bündelt alle Untermenüs und leitet den Benutzer in die entsprechenden Verwaltungsbereiche weiter.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class HauptMenu {
     private final HelferMenu helferMenu;
     private final BuchungsMenu buchungsMenu;
@@ -18,16 +23,25 @@ public class HauptMenu {
         this.veranstaltungsMenu = veranstaltungsMenu;
     }
 
+    /**
+     * Startet die Endlosschleife des Hauptmenüs und verarbeitet die zentrale Navigation der Anwendung.
+     */
     public void startHaupt(){
+        System.out.println("""
+                
+                Hinweis: Aus Gründen der Lesbarkeit wird in diesem Programm auf eine Gendersprache verzichtet.
+                Sämtliche Personenbezeichnungen gelten gleichermaßen für beide Geschlechter.""");
+        helferMenu.pausiere();
+
         boolean laufen = true;
 
         while (laufen) {
             System.out.println("\n=== Hauptmenü ===");
             System.out.println("1. Buchungsverwaltung");
-            System.out.println("2. Tänzerverwaltung"); // Готово
-            System.out.println("3. Kleidungsverwaltung"); // Готово
-            System.out.println("4. Veranstaltungsverwaltung"); // Готово
-            System.out.println("0. Exit"); // Готово
+            System.out.println("2. Tänzerverwaltung");
+            System.out.println("3. Kleidungsverwaltung");
+            System.out.println("4. Veranstaltungsverwaltung");
+            System.out.println("0. Exit");
             System.out.println("Ihre Wahl:");
 
             switch (helferMenu.intEingeben()) {

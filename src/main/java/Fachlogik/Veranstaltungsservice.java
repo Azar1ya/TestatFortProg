@@ -2,15 +2,25 @@ package Fachlogik;
 
 import Datenzugriff.DatabaseManager;
 import Datenzugriff.VeranstaltungDAO;
+
 import Exception.GueltigkeitException;
-import Modell.Kleidung;
+import Exception.DatenbankException;
+
 import Modell.Veranstaltung;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Enthält die Fachlogik und Validierungsregeln für Veranstaltungen,
+ * bevor diese an die Datenbank (DAO) weitergegeben oder von dort geladen werden.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class Veranstaltungsservice {
     private final VeranstaltungDAO veranstaltungDAO;
 
@@ -18,23 +28,51 @@ public class Veranstaltungsservice {
         this.veranstaltungDAO = veranstaltungDAO;
     }
 
+    /**
+     * Lädt alle Veranstaltungen, filtriert alle die früher als in einer Woche stehende aus
+     * und prüft, ob der Veranstaltungskalender leer ist.
+     *
+     * @return Eine Liste aller gefundenen Veranstaltungen.
+     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen in mindestens einer Woche
+     * in der Datenbank existieren.
+     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
     public List<Veranstaltung> veranstaltungListePruefen() {
 
         try (Connection conn = DatabaseManager.getConnection()) {
             List<Veranstaltung> veranstaltungen = veranstaltungDAO.ladeAlleVeranstaltungen(conn);
 
-            if (veranstaltungen.isEmpty()) {
+            List<Veranstaltung> veranstaltungs = new ArrayList<>();
+            for (Veranstaltung v : veranstaltungen) {
+                if (!v.getDatum().isBefore(LocalDate.now().plusWeeks(1))) {
+                    veranstaltungs.add(v);
+                }
+            }
+
+            if (veranstaltungs.isEmpty()) {
                 throw new GueltigkeitException("Keine Veranstaltungen gefunden.");
             }
 
-            return veranstaltungen;
+            return veranstaltungs;
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Laden der Veranstaltungsliste.", fehler);
+            throw new DatenbankException("Fehler beim Laden der Veranstaltungsliste.", fehler);
         }
     }
 
-    public void registriereVeranstaltung(@org.jetbrains.annotations.NotNull Veranstaltung v) {
+    /**
+     * Validiert die Eingabedaten einer neuen Veranstaltung und speichert diese bei Gültigkeit.
+     * Es gelten folgende Geschäftsregeln:
+     * - Der Name der Veranstaltung darf nicht leer sein.
+     * - Das Datum muss angegeben werden.
+     * - Das Datum muss mindestens 1 Woche in der Zukunft liegen.
+     * - Das Datum darf maximal 2 Jahre in der Zukunft liegen.
+     *
+     * @param v Das zu registrierende Veranstaltung-Objekt.
+     * @throws GueltigkeitException Falls eine der Validierungsregeln für Name oder Datum verletzt wird.
+     * @throws RuntimeException Falls ein Fehler beim Speichern in der Datenbank auftritt.
+     */
+    public void registriereVeranstaltung(@NotNull Veranstaltung v) {
 
 
         if (v.getVatName() == null || v.getVatName().isBlank()) {
@@ -59,7 +97,7 @@ public class Veranstaltungsservice {
             veranstaltungDAO.insertVeranstaltung(conn, v);
         }
         catch (SQLException fehler) {
-            throw new RuntimeException("Fehler beim Speichern der Veranstaltung.", fehler);
+            throw new DatenbankException("Fehler beim Speichern der Veranstaltung.", fehler);
         }
     }
 }

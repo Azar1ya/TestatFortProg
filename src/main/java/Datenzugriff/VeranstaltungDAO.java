@@ -3,17 +3,24 @@ package Datenzugriff;
 import org.jetbrains.annotations.NotNull;
 import Modell.Veranstaltung;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stellt Datenbankoperationen (CRUD) für die Entität 'Veranstaltung' bereit.
+ */
 public class VeranstaltungDAO {
 
-    public List<Veranstaltung> ladeAlleVeranstaltungen(Connection connection) throws SQLException {
+    /**
+     * Lädt alle Veranstaltungen aus der Datenbank.
+     *
+     * @param connection Die aktive Datenbankverbindung.
+     * @return Eine Liste der kommenden Veranstaltungen.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public List<Veranstaltung> ladeAlleVeranstaltungen(@NotNull Connection connection) throws SQLException {
         List<Veranstaltung> veranstaltungen = new ArrayList<>();
 
         String sql = "SELECT * FROM VERANSTALTUNGEN";
@@ -30,19 +37,21 @@ public class VeranstaltungDAO {
 
                 veranstaltungen.add(veranstaltung);
             }
+
         }
         return veranstaltungen;
     }
 
     /**
+     * Speichert eine neue Veranstaltung in der Datenbank.
      *
-     * @param connection
-     * @param v
-     * @throws SQLException
+     * @param connection Die aktive Datenbankverbindung.
+     * @param v Das zu speichernde Veranstaltungsobjekt.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void insertVeranstaltung(@NotNull Connection connection,
                                     @NotNull Veranstaltung v) throws SQLException {
-        String sql = "INSERT INTO VERANSTALTUNGEN (VAT_Name, Datum)" + "VALUES (?, ?)";
+        String sql = "INSERT INTO VERANSTALTUNGEN (VAT_Name, Datum)" + " VALUES (?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)){
             pstmt.setString(1, v.getVatName());
@@ -52,7 +61,15 @@ public class VeranstaltungDAO {
         }
     }
 
-    public Veranstaltung findeVeranstaltungNachId(Connection conn, int veranstaltungID) throws SQLException {
+    /**
+     * Sucht eine Veranstaltung anhand ihrer ID.
+     *
+     * @param conn Die aktive Datenbankverbindung.
+     * @param veranstaltungID Die ID der gesuchten Veranstaltung.
+     * @return Die gefundene Veranstaltung oder null, falls keine Veranstaltung mit dieser ID existiert.
+     * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public Veranstaltung findeVeranstaltungNachId(@NotNull Connection conn, int veranstaltungID) throws SQLException {
         String sql = "SELECT * FROM VERANSTALTUNGEN WHERE VAT_ID = ?";
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, veranstaltungID);
@@ -60,6 +77,7 @@ public class VeranstaltungDAO {
                 if (rs.next()) {
                     Veranstaltung veranstaltung = new Veranstaltung();
                     veranstaltung.setVatID(rs.getInt("vat_ID"));
+                    veranstaltung.setDatum(rs.getDate("datum").toLocalDate());
                     return veranstaltung;
                 }
             }
