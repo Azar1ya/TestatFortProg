@@ -27,15 +27,6 @@ public class Buchung implements TabellenFormatierbar{
     private boolean teilDesTeams;
     private BigDecimal gebuehr;
 
-    // Konstruktor
-    public Buchung(int vatID, int taenzerID, int kleidID, boolean teilDesTeams, BigDecimal gebuehr) {
-        this.vatID = vatID;
-        this.taenzerID = taenzerID;
-        this.kleidID = kleidID;
-        this.teilDesTeams = teilDesTeams;
-        this.gebuehr = gebuehr;
-    }
-
     public Buchung(int vatID, int taenzerID, int kleidID) {
         this.vatID = vatID;
         this.taenzerID = taenzerID;

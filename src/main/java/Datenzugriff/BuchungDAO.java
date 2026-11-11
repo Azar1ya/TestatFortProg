@@ -27,12 +27,13 @@ public class BuchungDAO {
      * @throws SQLException Für den Fall, wenn ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void insertBuchung(@NotNull Connection connection, @NotNull Buchung b) throws SQLException {
-        String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO Buchungen (VAT_ID, TAENZER_ID, KLEID_ID, TEILDESTEAMS, GEBUEHR) " +
+                "VALUES (?, ?, ?, ?, ?)";
 
         try (PreparedStatement pstmt = connection.prepareStatement(sql)) {
-            pstmt.setLong(1, b.getVatID());
-            pstmt.setLong(2, b.getTaenzerID());
-            pstmt.setLong(3, b.getKleidID());
+            pstmt.setInt(1, b.getVatID());
+            pstmt.setInt(2, b.getTaenzerID());
+            pstmt.setInt(3, b.getKleidID());
             pstmt.setBoolean(4, b.isTeilDesTeams());
             pstmt.setBigDecimal(5, b.getGebuehr());
 
@@ -56,13 +57,14 @@ public class BuchungDAO {
              ResultSet resultSet = pstmt.executeQuery()){
 
             while (resultSet.next()) {
+                int buchungID = resultSet.getInt("BUCHUNG_ID");
                 int vatID = resultSet.getInt("VAT_ID");
                 int taenzerID = resultSet.getInt("TAENZER_ID");
                 int kleidID = resultSet.getInt("KLEID_ID");
                 boolean teilDesTeams = resultSet.getBoolean("TEILDESTEAMS");
                 BigDecimal gebuehr = resultSet.getBigDecimal("GEBUEHR");
 
-                Buchung buchung = new Buchung(vatID, taenzerID, kleidID, teilDesTeams, gebuehr);
+                Buchung buchung = new Buchung(buchungID, vatID, taenzerID, kleidID, teilDesTeams, gebuehr);
 
                 buchungen.add(buchung);
             }

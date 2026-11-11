@@ -75,6 +75,7 @@ public class KleidungDAO {
                     Kleidung kleidung = new Kleidung();
                     kleidung.setKleidID(rs.getInt("Kleid_ID"));
                     kleidung.setVerfuegbarkeit(rs.getBoolean("Verfuegbarkeit"));
+                    kleidung.setGroesse(rs.getString("Groesse"));
                     return kleidung;
                 }
             }
