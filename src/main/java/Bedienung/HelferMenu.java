@@ -2,6 +2,7 @@ package Bedienung;
 
 import Modell.TabellenFormatierbar;
 import Exception.GueltigkeitException;
+import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -11,24 +12,29 @@ import java.util.InputMismatchException;
 import java.util.concurrent.Callable;
 import java.util.List;
 
+/**
+ * Stellt zentrale Hilfsmethoden für die Konsoleneingabe und -ausgabe bereit.
+ * Kapselt den Scanner und sorgt für fehlerresistente Benutzereingaben.
+ */
 public class HelferMenu {
     // Man muss den Scanner in dem Fall nicht schließen
     // Java Virtual Machine (JVM) schließt dieses beim Beenden von Programm automatisch
     Scanner sc = new Scanner(System.in);
 
-    // Wurde hinzugefügt, damit aus einem Unterpunkt der User
-    // nicht direkt in den ober liegenden Menüpunkt weitergeleitet wird
+    /**
+     * Unterbricht den Programmablauf und wartet auf eine Bestätigung (Enter) des Benutzers.
+     * Dient der besseren Lesbarkeit von Erfolgs- und Fehlermeldungen vor Menüwechseln.
+     */
     public void pausiere() {
         System.out.println("\n[Zum Fortfahren drücken Sie bitte 'Enter']");
         sc.nextLine();
     }
 
     /**
+     * Fordert den Benutzer zur Eingabe einer ganzen Zahl auf und fängt Falscheingaben (z.B. Buchstaben) sicher ab.
      *
-     * @return
+     * @return Die validierte Ganzzahl.
      */
-    // Wurde hinzugefügt, da öfters die int-Eingabe erwartet wird
-    // für die Eingabe ganzer Zahlen
     public int intEingeben() {
         while (true) {
             try {
@@ -43,9 +49,10 @@ public class HelferMenu {
     }
 
     /**
+     * Fordert den Benutzer zur Eingabe eines Textes auf und verhindert leere (blank) Eingaben.
      *
-     * @param text
-     * @return
+     * @param text Der Anzeigetext für den Benutzer.
+     * @return Der validierte Text-String.
      */
     public String textEingeben(String text) {
         System.out.println(text);
@@ -54,7 +61,7 @@ public class HelferMenu {
         while (true) {
             waehle = sc.nextLine();
             if (waehle.trim().isBlank()) {
-                System.out.println("Der Testfeld darf nicht leer sein.");
+                System.out.println("Der Textfeld darf nicht leer sein.");
                 System.out.println(text);
             }
             else  {
@@ -64,9 +71,10 @@ public class HelferMenu {
     }
 
     /**
+     * Fordert den Benutzer zur Eingabe eines Datums im Format "TT.MM.JJJJ" auf und validiert das Format.
      *
-     * @param text
-     * @return
+     * @param text Der Anzeigetext für den Benutzer.
+     * @return Das validierte LocalDate-Objekt.
      */
     public LocalDate datumEingeben(String text) {
         System.out.println(text);
@@ -90,15 +98,13 @@ public class HelferMenu {
     }
 
     /**
+     * Präsentiert dem Benutzer eine nummerierte Auswahl an vordefinierten Optionen und gibt die getroffene Wahl zurück.
      *
-     * @param text
-     * @param auswahl
-     * @return
+     * @param text Der Anzeigetext für den Benutzer.
+     * @param auswahl Ein Array mit den zur Verfügung stehenden Optionen.
+     * @return Der vom Benutzer ausgewählte String aus dem Array.
      */
-    // Für die vordefinierte Varchar Eingaben in SQL (z.B. Geschlecht varchar(1) not null)
-    // Gilt nicht für die "Freitexteingaben" wie der Name einer Person,
-    // weil da eine vordefinierte Liste an möglichen Varianten nicht möglich ist
-    public String waehleAusListe(String text, String[] auswahl){
+    public String waehleAusListe(String text, String @NotNull[] auswahl){
         System.out.println(text);
         int waehle = 1;
         for (String s : auswahl) {
@@ -119,11 +125,11 @@ public class HelferMenu {
     }
 
     /**
+     * Stellt dem Benutzer eine geschlossene Ja- oder Nein-Frage (1/2) und validiert die Eingabe.
      *
-     * @param text
-     * @return
+     * @param text Die Fragestellung an den Benutzer.
+     * @return true bei Auswahl von 'Ja' (1), false bei 'Nein' (2).
      */
-    // Kann überall verwendet werden, wo die Frage mit nur Ja oder Nein beantwortet werden kann
     public boolean frageJaNein(String text) {
         System.out.println(text);
         System.out.println("1. Ja  |  2: Nein");
@@ -136,11 +142,13 @@ public class HelferMenu {
     }
 
     /**
+     * Generiert dynamisch eine formatierte Konsolentabelle aus einer Liste von Objekten.
+     * Führt die übergebene Service-Methode zur Datenbeschaffung aus und behandelt leere Ergebnisse oder Datenbankfehler.
      *
-     * @param text
-     * @param platzhalter
-     * @param gibObject
-     * @param datenBeschaffen
+     * @param text Der Titel der Tabelle.
+     * @param platzhalter Der Format-String (z.B. "%-10s") für die Spaltenausrichtung.
+     * @param gibObject Ein Array mit den Bezeichnungen der Tabellenköpfe.
+     * @param datenBeschaffen Ein Callable (Service-Methode), das eine Liste von TabellenFormatierbar-Objekten liefert.
      */
     public void ladeUndDruckeTabelle (String text, String platzhalter, Object[] gibObject,
                                       Callable<List<? extends TabellenFormatierbar>> datenBeschaffen) {
@@ -150,14 +158,13 @@ public class HelferMenu {
 
         String kopfzeile = String.format(platzhalter, gibObject);
         String trennlinie = "-".repeat(kopfzeile.replace(System.lineSeparator(),"").length());
-        String fusszeile = platzhalter;
 
         try {
             List<? extends TabellenFormatierbar> elemente = datenBeschaffen.call();
 
             System.out.println(kopfzeile + trennlinie);
             for (TabellenFormatierbar element : elemente) {
-                System.out.printf(fusszeile, element.getSpaltenWerte());
+                System.out.printf(platzhalter, element.getSpaltenWerte());
             }
         } catch (GueltigkeitException fehler){
             System.out.println("Hinweis: " + fehler.getMessage());
@@ -168,9 +175,11 @@ public class HelferMenu {
     }
 
     /**
+     * Führt eine übergebene Speicher-Operation (Lambda) aus und fängt alle auftretenden Fehler sicher ab.
+     * Gibt dem Benutzer direktes Feedback über Erfolg oder Art des Fehlers in der Konsole aus.
      *
-     * @param speichern
-     * @param objekt
+     * @param speichern true, wenn der Nutzer die Eingaben speichern möchte, false bei Abbruch.
+     * @param objekt Die auszuführende Service-Methode (z.B. registriereTaenzer) als Lambda-Ausdruck.
      */
     public void datenSpeichern (boolean speichern, EingabenSpeichern objekt) {
         if (speichern) {

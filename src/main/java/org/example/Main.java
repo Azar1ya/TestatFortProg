@@ -4,8 +4,18 @@ import Bedienung.*;
 import Datenzugriff.*;
 import Fachlogik.*;
 
+/**
+ * Die Hauptklasse der Anwendung.
+ * Beinhaltet den Einstiegspunkt (Composition Root) des Programms.
+ */
 public class Main {
 
+    /**
+     * Initialisiert die gesamte Anwendungsarchitektur (DAOs, Services, Menüs)
+     * mittels Dependency Injection und startet das Hauptmenü.
+     *
+     * @param args Kommandozeilenargumente (werden in dieser Anwendung nicht verwendet).
+     */
     void main(String[] args) {
         // DAO-Klassen
         KleidungDAO kleidungDAO = new KleidungDAO();

@@ -2,7 +2,12 @@ package Bedienung;
 
 import Modell.Kleidung;
 import Fachlogik.Kleidungsservice;
+import org.jetbrains.annotations.NotNull;
 
+/**
+ * Steuert die interaktive Konsoleneingabe und Menüführung für die Verwaltung des Kleidungsbestands.
+ */
+@SuppressWarnings("ClassCanBeRecord")
 public class KleidungsMenu {
     private final HelferMenu helferMenu;
     private final Kleidungsservice kleidungsservice;
@@ -16,6 +21,9 @@ public class KleidungsMenu {
         this.kleidungsservice = kleidungsservice;
     }
 
+    /**
+     * Startet die Endlosschleife des Kleidungsmenüs und verarbeitet die Benutzerauswahl.
+     */
     public void startKleidung(){
         boolean backToHauptMenu = true;
 
@@ -23,27 +31,35 @@ public class KleidungsMenu {
             System.out.println("\n=== Kleidungsverwaltung ===");
             System.out.println("1. Alle Kleidungsstücke anzeigen");
             System.out.println("2. Kleidungsstück hinzufügen");
+            System.out.println("3. Verfügbarkeit des Kleidungsstücks ändern");
             System.out.println("0. Zum Hauptmenü");
             System.out.println("Ihre Wahl:");
 
             switch (helferMenu.intEingeben()) {
                 case 1:
                     kleidungListeAusgeben();
+                    helferMenu.pausiere();
                     break;
                 case 2:
                     manuellKleidungRegistrieren();
+                    helferMenu.pausiere();
+                    break;
+                case 3:
+                    verfuegbarkeitAendern();
+                    helferMenu.pausiere();
                     break;
                 case 0:
                     backToHauptMenu = false;
                     break;
                 default:
                     System.out.println("Ungültige Eingabe. Bitte versuchen Sie es noch einmal.");
+                    helferMenu.pausiere();
             }
         }
     }
 
     /**
-     *
+     * Führt den Benutzer interaktiv durch den Prozess, um ein neues Kleidungsstück in den Bestand aufzunehmen.
      */
     public void manuellKleidungRegistrieren (){
         System.out.println("Hiermit können Sie neues Kleidungsstück registrieren.");
@@ -60,10 +76,11 @@ public class KleidungsMenu {
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> kleidungsservice.registriereKleidung(kleid));
+        System.out.println("Das neue Kleidungsstück wurde erfolgreich gespeichert.");
     }
 
     /**
-     *
+     * Ruft den kompletten Kleidungsbestand ab und stellt ihn formatiert als Tabelle in der Konsole dar.
      */
     public void kleidungListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke sind in der Datenbank registriert:",
@@ -72,10 +89,33 @@ public class KleidungsMenu {
                 kleidungsservice::kleidungListePruefen);
     }
 
-    public void parametrisierteKleidungListeAusgeben (Kleidung kleidung) {
+    /**
+     * Sucht nach spezifischen Kleidungsstücken basierend auf den übergebenen Filtern und gibt diese als Tabelle aus.
+     *
+     * @param kleidung Ein Kleidung-Objekt, dessen Attribute als Filterkriterien für die Datenbankabfrage dienen.
+     */
+    public void parametrisierteKleidungListeAusgeben (@NotNull Kleidung kleidung) {
         helferMenu.ladeUndDruckeTabelle("Folgende Kleidungsstücke sind in der Datenbank registriert:",
                 "%-5s | %-20s | %-9s | %-5s | %-10s | %-12s | %-13s%n", new Object[]{"ID", "Beschreibung",
                         "Verfügbar", "Größe", "Geschlecht", "Kleidungsart", "Gruppenkostüm"},
                 () -> kleidungsservice.sucheKleidungFuerBuchung(kleidung));
+    }
+
+    /**
+     * Ermöglicht dem Benutzer, den Verfügbarkeitsstatus (vermietet/verfügbar) eines bestimmten Kleidungsstücks zu ändern.
+     */
+    public void verfuegbarkeitAendern () {
+        System.out.println("Hiermit können Sie die Verfügbarkeit eines Kleidungsstücks ändern.");
+
+        kleidungListeAusgeben();
+
+        int kleidID = helferMenu.intEingeben();
+        boolean verfuegbarkeit = helferMenu.frageJaNein("Wählen Sie, ob die Verfügbarkeit auf " +
+                "'true' (Ja) oder 'false' (Nein) gesetzt werden soll.");
+
+        Kleidung kleidung = new Kleidung(kleidID, verfuegbarkeit);
+
+        kleidungsservice.kleidungUpdateVerfuegbarkeit(kleidung);
+        System.out.println("Die Verfügbarkeit wurde erfolgreich geändert.");
     }
 }
