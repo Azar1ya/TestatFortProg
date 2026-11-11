@@ -15,7 +15,7 @@ public class Buchung implements TabellenFormatierbar{
 
     @Override
     public Object[] getSpaltenWerte() {
-        return new Object[] {getVatID(), getTaenzerID(), getKleidID(), isTeilDesTeams(), getGebuehr()};
+        return new Object[] {getBuchungID(), getVatID(), getTaenzerID(), getKleidID(), isTeilDesTeams(), getGebuehr()};
     }
 
     // Primary Key
