@@ -87,6 +87,10 @@ public class BuchungsService {
                 // 4. Prüfen, dass das Geschlecht und Zugehörigkeit der Tanzgruppe bei Tänzer und Kleidung stimmen
                 Kleidung kleidung = kleidungDAO.findeKleidungNachId(conn, buchung.getKleidID());
 
+                if (kleidung == null) {
+                    throw new GueltigkeitException("Kleidung mit angegebenen ID wurde nicht gefunden.");
+                }
+
                 if (!taenzer.getGeschlecht().trim().equalsIgnoreCase(kleidung.getGeschlecht())) {
                     throw new GueltigkeitException("Das Geschlecht des Tänzers passt nicht zum gewählten Kleidungsstück.");
                 }

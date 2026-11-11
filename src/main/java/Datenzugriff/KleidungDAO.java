@@ -71,16 +71,10 @@ public class KleidungDAO {
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
             pstmt.setInt(1, kleidId);
             try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    Kleidung kleidung = new Kleidung();
-                    kleidung.setKleidID(rs.getInt("Kleid_ID"));
-                    kleidung.setVerfuegbarkeit(rs.getBoolean("Verfuegbarkeit"));
-                    kleidung.setGroesse(rs.getString("Groesse"));
-                    return kleidung;
-                }
+                List<Kleidung> treffer = kleidungBefuellen(rs);
+                return treffer.isEmpty() ? null : treffer.getFirst();
             }
         }
-        return null;
     }
 
     /**

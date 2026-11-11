@@ -8,11 +8,7 @@ import Datenzugriff.KleidungDAO;
 import Datenzugriff.VeranstaltungDAO;
 import Datenzugriff.TaenzerDAO;
 
-import org.h2.engine.Database;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -45,6 +41,18 @@ public class BuchungsServiceTest {
         kleidungsservice = new Kleidungsservice(kleidungDAO);
         buchungsService = new BuchungsService(buchungDAO,
                 taenzerDAO, kleidungDAO, veranstaltungDAO, kleidungsservice);
+    }
+
+    /**
+     * Wird genau EINMAL ausgeführt, nachdem alle Tests dieser Klasse durchgelaufen sind.
+     * (Im Gegensatz zu @AfterEach, das nach JEDEM einzelnen Test läuft.)
+     * Hier wird der Testmodus wieder ausgeschaltet, damit er nicht in andere
+     * Testklassen oder spätere Programmteile derselben JVM "durchsickert".
+     */
+    @AfterAll
+    static void tearDownAll() {
+        // Zurück zum Normalbetrieb: getConnection() nutzt wieder die Datei-DB
+        DatabaseManager.deaktiviereTestModus();
     }
 
     @Test
@@ -84,7 +92,7 @@ public class BuchungsServiceTest {
             executeScript(stmt, "schema.sql");
             executeScript(stmt, "data.sql");
 
-            // 2. Передаем conn в ваш сервис!
+            // 2. Передаем переменные
             int vatId = 5;
             int taenzerId = 5;
             int kleidId = 6; // Берем свободное платье из data.sql
@@ -125,6 +133,8 @@ public class BuchungsServiceTest {
         }
     }
 }
+
+// САМОЕ ВАЖНОЕ СНАЧАЛА: Я немного меняла тест, чтобы он подходил под актуальный код, но я не доводила его до ума!
 
 // Пояснение по поводу моих изменений в `BuchungServiceTest` (getConnection вместо getTestConnection)
 //

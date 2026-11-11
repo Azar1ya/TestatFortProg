@@ -15,6 +15,14 @@ public class DatabaseManager {
         testModus = true;
     }
 
+    /**
+     * Schaltet den Testmodus wieder aus.
+     * Danach liefert getConnection() wieder die Verbindung zur normalen Datei-Datenbank.
+     */
+    public static void deaktiviereTestModus() {
+        testModus = false;
+    }
+
     // Locale Verbindung: DB wird in der Datei ./data/testatdb.mv.db gespeichert
 
     // DB_CLOSE_DELAY=-1 wird benötigt, damit die Datenbank beim Schließen
