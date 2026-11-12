@@ -1,7 +1,5 @@
 package Bedienung;
 
-// TODO automatische Erstellung von DB und Verbindung zu dieser
-
 /**
  * Das zentrale Navigationsmenü der Anwendung.
  * Bündelt alle Untermenüs und leitet den Benutzer in die entsprechenden Verwaltungsbereiche weiter.
