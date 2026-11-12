@@ -2,10 +2,13 @@ package Bedienung;
 
 import Fachlogik.BuchungsService;
 import Fachlogik.TaenzerService;
+
 import Modell.Buchung;
 import Modell.Kleidung;
 import Modell.Taenzer;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
 
 /**
  * Steuert die komplexe Konsoleneingabe und Menüführung für die Erstellung und Anzeige von Buchungen.
@@ -77,7 +80,7 @@ public class BuchungsMenu {
         Taenzer taenzer = new Taenzer();
 
         // Veranstaltungs-ID speichern
-        veranstaltungsMenu.veranstaltungenListeAusgeben();
+        veranstaltungsMenu.buchbareVeranstaltungenAusgeben();
         System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem der Tänzer angemeldet werden soll, ein:");
         buchung.setVatID(helferMenu.intEingeben());
 
@@ -94,9 +97,12 @@ public class BuchungsMenu {
         taenzer.setTaenzerID(buchung.getTaenzerID());
         try {
             taenzer = taenzerService.getTaenzer(taenzer);
-            System.out.println("Aktion erfolgreich durchgeführt!");
         } catch (GueltigkeitException e) {
             System.out.println("Fehler: " + e.getMessage());
+            return;
+        } catch (DatenbankException e) {
+            System.out.println("Systemfehler: " + e.getMessage());
+            return;
         }
         kleidung.setGeschlecht(taenzer.getGeschlecht());
 
