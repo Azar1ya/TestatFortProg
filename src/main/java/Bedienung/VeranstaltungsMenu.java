@@ -1,6 +1,7 @@
 package Bedienung;
 
 import Modell.Veranstaltung;
+
 import Fachlogik.Veranstaltungsservice;
 
 import java.time.LocalDate;
@@ -10,6 +11,9 @@ import java.time.LocalDate;
  */
 @SuppressWarnings("ClassCanBeRecord")
 public class VeranstaltungsMenu {
+    private static final String TABELLEN_FORMAT = "%-5s | %-40s | %-10s%n";
+    private static final Object[] TABELLEN_KOPF = {"ID", "Titel", "Datum"};
+
     private final HelferMenu helferMenu;
     private final Veranstaltungsservice veranstaltungsservice;
 
@@ -72,7 +76,16 @@ public class VeranstaltungsMenu {
      */
     public void veranstaltungenListeAusgeben () {
         helferMenu.ladeUndDruckeTabelle("Folgende Veranstaltungen sind in der Datenbank registriert:",
-                "%-5s | %-40s | %-10s%n", new Object[]{"ID", "Titel", "Datum"},
+                TABELLEN_FORMAT, TABELLEN_KOPF,
                 veranstaltungsservice::veranstaltungListePruefen);
+    }
+
+    /**
+     * Ruft alle Veranstaltungen, welche noch buchbar sind, ab und stellt sie formatiert als Tabelle in der Konsole dar.
+     */
+    public void buchbareVeranstaltungenAusgeben() {
+        helferMenu.ladeUndDruckeTabelle("Folgende Veranstaltungen können noch gebucht werden (mindestens eine Woche entfernt):",
+                TABELLEN_FORMAT, TABELLEN_KOPF,
+                veranstaltungsservice::buchbareVeranstaltungenPruefen);
     }
 }

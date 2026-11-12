@@ -32,7 +32,7 @@ public class TaenzerService {
      *
      * @return Eine Liste aller Tänzer.
      * @throws GueltigkeitException Falls sich aktuell keine Tänzer in der Datenbank befinden.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Taenzer> taenzerListePruefen() {
 
@@ -59,18 +59,29 @@ public class TaenzerService {
      *
      * @param taenzer Das zu prüfende und speichernde Taenzer-Objekt. Darf nicht null sein.
      * @throws GueltigkeitException Falls eine der Validierungsregeln verletzt wird.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void registriereTaenzer(@NotNull Taenzer taenzer) {
 
+        // 1. Vorname prüfen
         if (taenzer.getVorname() == null || taenzer.getVorname().isBlank()) {
             throw new GueltigkeitException("Vorname darf nicht leer sein.");
         }
 
+        if (taenzer.getVorname().trim().length() > 30) {
+            throw new GueltigkeitException("Der Vorname darf höchstens 30 Zeichen lang sein.");
+        }
+
+        // 2. Nachname prüfen
         if (taenzer.getNachname() == null || taenzer.getNachname().isBlank()) {
             throw new GueltigkeitException("Nachname darf nicht leer sein.");
         }
 
+        if (taenzer.getNachname().trim().length() > 30) {
+            throw new GueltigkeitException("Der Nachname darf höchstens 30 Zeichen lang sein.");
+        }
+
+        // 3. Geschlecht prüfen
         if (taenzer.getGeschlecht() == null || taenzer.getGeschlecht().isBlank()) {
             throw new GueltigkeitException("Geschlecht darf nicht leer sein.");
         }
@@ -79,6 +90,7 @@ public class TaenzerService {
             throw new GueltigkeitException("Ungültiges Geschlecht!");
         }
 
+        // 4. IBAN prüfen
         if (taenzer.getIban() == null || taenzer.getIban().isBlank()) {
             throw new GueltigkeitException("Iban darf nicht leer sein.");
         }
@@ -95,9 +107,13 @@ public class TaenzerService {
             throw new GueltigkeitException("Die eingegebene IBAN ist ungültig.");
         }
 
+        // 5. Eingaben vereinheitlichen
+        taenzer.setVorname(taenzer.getVorname().trim());
+        taenzer.setNachname(taenzer.getNachname().trim());
         taenzer.setGeschlecht(taenzer.getGeschlecht().trim().substring(0, 1).toLowerCase());
         taenzer.setIban(taenzer.getIban().replaceAll("\\s+", "").toUpperCase());
 
+        // 6. Tänzer speichern
         try (Connection conn = DatabaseManager.getConnection()) {
             taenzerDAO.insertTaenzer(conn, taenzer);
         }
@@ -112,7 +128,7 @@ public class TaenzerService {
      * @param taenzer Ein Taenzer-Objekt, das die gesuchte ID enthält. Darf nicht null sein.
      * @return Das vollständige, aus der Datenbank geladene Taenzer-Objekt.
      * @throws GueltigkeitException Falls kein Tänzer mit der übergebenen ID existiert.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public Taenzer getTaenzer(@NotNull Taenzer taenzer) {
         try (Connection conn = DatabaseManager.getConnection()){
@@ -135,7 +151,7 @@ public class TaenzerService {
      * @param taenzer Ein Taenzer-Objekt, das die zu löschende ID enthält. Darf nicht null sein.
      * @throws GueltigkeitException Wenn der Tänzer nicht existiert oder aufgrund
      * aktiver Buchungen (Fremdschlüssel) nicht gelöscht werden darf.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void taenzerLoeschen(@NotNull Taenzer taenzer) {
         try (Connection conn = DatabaseManager.getConnection()) {

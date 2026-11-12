@@ -41,7 +41,7 @@ build/
 ### Mac OS ###
 .DS_Store
 
-# Игнорируем локальные файлы базы данных H2
+# Lokale H2-Datenbankdateien ignorieren
 *.mv.db
 *.trace.db
 /data/

@@ -1,8 +1,11 @@
 package Bedienung;
 
 import Modell.Taenzer;
+
 import Fachlogik.TaenzerService;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
 
 /**
  * Steuert die interaktive Konsoleneingabe und Menüführung für die Verwaltung der Tänzer.
@@ -98,10 +101,11 @@ public class TaenzerMenu {
 
         try {
             taenzerService.taenzerLoeschen(taenzer);
-            System.out.println("Aktion erfolgreich durchgeführt!");
+            System.out.println("Der Tänzer wurde erfolgreich gelöscht.");
         } catch (GueltigkeitException e) {
             System.out.println("Fehler: " + e.getMessage());
+        } catch (DatenbankException e) {
+            System.out.println("Systemfehler: " + e.getMessage());
         }
-        System.out.println("Der Tänzer wurde erfolgreich gelöscht.");
     }
 }

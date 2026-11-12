@@ -1,8 +1,12 @@
 package Bedienung;
 
 import Modell.Kleidung;
+
 import Fachlogik.Kleidungsservice;
+
 import Exception.GueltigkeitException;
+import Exception.DatenbankException;
+
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -109,6 +113,7 @@ public class KleidungsMenu {
 
         kleidungListeAusgeben();
 
+        System.out.println("Bitte geben Sie die ID des Kleidungsstücks ein:");
         int kleidID = helferMenu.intEingeben();
         boolean verfuegbarkeit = helferMenu.frageJaNein("Wählen Sie, ob die Verfügbarkeit auf " +
                 "'true' (Ja) oder 'false' (Nein) gesetzt werden soll.");
@@ -117,9 +122,11 @@ public class KleidungsMenu {
 
         try {
             kleidungsservice.kleidungUpdateVerfuegbarkeit(kleidung);
+            System.out.println("Die Verfügbarkeit wurde erfolgreich geändert.");
         } catch (GueltigkeitException e) {
             System.out.println("Fehler: " + e.getMessage());
+        } catch (DatenbankException e) {
+            System.out.println("Systemfehler: " + e.getMessage());
         }
-        System.out.println("Die Verfügbarkeit wurde erfolgreich geändert.");
     }
 }

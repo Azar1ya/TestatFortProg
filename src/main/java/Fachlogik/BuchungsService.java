@@ -1,6 +1,7 @@
 package Fachlogik;
 
 import Datenzugriff.*;
+
 import Exception.GueltigkeitException;
 import Exception.BuchungBereitsVorhandenException;
 import Exception.DatenbankException;
@@ -45,6 +46,8 @@ public class BuchungsService {
      * - Der Tänzer und die Veranstaltung müssen existieren.
      * - Die Buchung muss mindestens eine Woche vor der Veranstaltung erfolgen.
      * - Ein Tänzer darf sich nicht doppelt für dieselbe Veranstaltung anmelden.
+     * - Die Veranstaltung ‘Ohne Veranstaltung’ (VAT_ID 1) dient der Leihe ohne Termin;
+     * pro Tänzer ist nur eine solche Leihe möglich.
      * - Teams zahlen keine Gebühr (0.00), Einzelbuchungen zahlen 50.00.
      * <p>
      * Diese Methode ist transaktionsgesichert: Schlägt ein Teilschritt fehl,
@@ -52,7 +55,7 @@ public class BuchungsService {
      *
      * @param buchung Das zu prüfende und speichernde Buchungs-Objekt. Darf nicht null sein.
      * @throws GueltigkeitException Falls eine der fachlichen Validierungsregeln verletzt wird.
-     * @throws RuntimeException Falls ein Fehler während der Datenbanktransaktion auftritt.
+     * @throws DatenbankException Falls ein Fehler während der Datenbanktransaktion auftritt.
      */
     public void erstelleBuchung(@NotNull Buchung buchung) {
         try (Connection conn = DatabaseManager.getConnection()){
@@ -80,11 +83,11 @@ public class BuchungsService {
                 // 3. Prüfen, dass ein Tänzer nicht doppelt zu einer Veranstaltung angemeldet wird
                 Buchung buchung1 = buchungDAO.findeBuchungNachTaenzerUndVAT(conn, buchung);
                 if (buchung1 != null) {
-                    throw new BuchungBereitsVorhandenException("Ein Tänzer darf nicht zwei Mal" +
-                            " für eine Veranstaltung angemeldet werden.");
+                    throw new BuchungBereitsVorhandenException("Dieser Tänzer ist für diese Veranstaltung " +
+                            "bereits angemeldet (gilt auch für 'Ohne Veranstaltung': nur eine Leihe pro Tänzer).");
                 }
 
-                // 4. Prüfen, dass das Geschlecht und Zugehörigkeit der Tanzgruppe bei Tänzer und Kleidung stimmen
+                // 4. Prüfen, dass das Geschlecht und Zugehörigkeit der Tanzgruppe bei Tänzer und Kleidung übereinstimmen
                 Kleidung kleidung = kleidungDAO.findeKleidungNachId(conn, buchung.getKleidID());
 
                 if (kleidung == null) {
@@ -105,7 +108,9 @@ public class BuchungsService {
                 }
 
                 // 5. Gebühren setzen
-                BigDecimal gebuehr = BigDecimal.valueOf((buchung.isTeilDesTeams()) ? 0.00 : 50.00);
+                BigDecimal gebuehr = buchung.isTeilDesTeams()
+                        ? BigDecimal.ZERO
+                        : new BigDecimal("50.00");
                 buchung.setGebuehr(gebuehr);
 
                 // 6. Eigentliche Transaktion durchführen
@@ -136,7 +141,7 @@ public class BuchungsService {
      *
      * @return Eine Liste aller registrierten Buchungen.
      * @throws GueltigkeitException Falls sich aktuell keine Buchungen in der Datenbank befinden.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Buchung> buchungenListePruefen() {
 

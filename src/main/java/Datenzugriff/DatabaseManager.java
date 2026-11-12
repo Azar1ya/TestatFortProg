@@ -32,7 +32,7 @@ public class DatabaseManager {
     private static final String FILE_URL = "jdbc:h2:./data/testatdb;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1;";
 
     // Die Setup-URL MIT Init (nur für den allerersten Start)
-    private static final String INIT_URL = FILE_URL + ";INIT=RUNSCRIPT FROM 'classpath:schema.sql'\\;RUNSCRIPT FROM 'classpath:data.sql'";
+    private static final String INIT_URL = FILE_URL + "INIT=RUNSCRIPT FROM 'classpath:schema.sql'\\;RUNSCRIPT FROM 'classpath:data.sql'";
 
     // In-Memory-URL für die schnelle Nutzung in den Tests
     private static final String MEMORY_URL = "jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;";
@@ -41,14 +41,18 @@ public class DatabaseManager {
     private static final String PASSWORD = "1234";
 
     /**
-     * Baut die Datenbankstruktur frisch auf und füllt sie mit Testdaten.
+     * Baut die Datenbankstruktur bzw. verwendet die bestehende Datenbank.
      * Darf nur ein einziges Mal beim Programmstart aufgerufen werden.
      */
     public static void initialisiereDatenbank() {
-        // Wir bauen einmalig eine Verbindung mit der INIT_URL auf.
-        // H2 führt die Skripte aus, danach schließt der try-Block die Verbindung sofort wieder.
-        try (Connection conn = DriverManager.getConnection(INIT_URL, USER, PASSWORD)) {
-            System.out.println("Datenbank wurde erfolgreich initialisiert und mit Startdaten befüllt.");
+        // Skripte nur beim allerersten Start (Datei existiert noch nicht)
+        boolean erstStart = !java.nio.file.Files.exists(java.nio.file.Path.of("data", "testatdb.mv.db"));
+        String url = erstStart ? INIT_URL : FILE_URL;
+
+        try (Connection conn = DriverManager.getConnection(url, USER, PASSWORD)) {
+            System.out.println(erstStart
+                    ? "Datenbank wurde neu aufgebaut und mit Startdaten befüllt."
+                    : "Bestehende Datenbank wird verwendet.");
         } catch (SQLException e) {
             System.err.println("Kritischer Fehler beim Datenbank-Setup: " + e.getMessage());
             System.exit(1); // Bricht das Programm ab, wenn die DB nicht gebaut werden konnte
@@ -57,10 +61,10 @@ public class DatabaseManager {
 
     /**
      * Je nachdem ob testModus den Wert 'true' oder 'false' hat, wird eine Verbindung entweder
-     * zu einer
+     * zu einer testatdb oder testdb hergestellt.
      *
-     * @return Die aktive (Test-)Datenbankverbindung
-     * @throws SQLException Falls der Verbindungsaufbau zur Datenbank fehlschlägt
+     * @return Die aktive (Test-)Datenbankverbindung.
+     * @throws SQLException Falls der Verbindungsaufbau zur Datenbank fehlschlägt.
      */
     public static Connection getConnection() throws SQLException {
         if (testModus) {

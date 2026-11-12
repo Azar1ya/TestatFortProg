@@ -1,6 +1,7 @@
 package Datenzugriff;
 
 import org.jetbrains.annotations.NotNull;
+
 import Modell.Veranstaltung;
 
 import java.sql.*;
@@ -78,6 +79,7 @@ public class VeranstaltungDAO {
                     Veranstaltung veranstaltung = new Veranstaltung();
                     veranstaltung.setVatID(rs.getInt("vat_ID"));
                     veranstaltung.setDatum(rs.getDate("datum").toLocalDate());
+                    veranstaltung.setVatName(rs.getString("vat_name"));
                     return veranstaltung;
                 }
             }

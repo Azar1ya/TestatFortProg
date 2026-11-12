@@ -33,7 +33,7 @@ public class Kleidungsservice {
      *
      * @param kleidung Das zu registrierende Kleidungsstück mit den Benutzereingaben.
      * @throws GueltigkeitException Für den Fall, wenn die Beschreibung leer ist.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void registriereKleidung(@NotNull Kleidung kleidung) {
 
@@ -41,7 +41,13 @@ public class Kleidungsservice {
             throw new GueltigkeitException("Die Beschreibung darf nicht leer sein!");
         }
 
+        if (kleidung.getBeschreibung().trim().length() > 50) {
+            throw new GueltigkeitException("Die Beschreibung darf höchstens 50 Zeichen lang sein!");
+        }
+
         kleidungWertePruefen(kleidung);
+
+        kleidung.setBeschreibung(kleidung.getBeschreibung().trim());
 
         // Es wird die Methode der DAO-Klasse aufgerufen und das Kleidungsstück in der DB gespeichert
         try (Connection conn = DatabaseManager.getConnection()) {
@@ -58,7 +64,7 @@ public class Kleidungsservice {
      *
      * @param kleidung Ein Kleidungsstück-Objekt, das als Filterkriterium (Größe, Geschlecht, Art) dient.
      * @throws GueltigkeitException Falls das Kleidungsstück nicht gefunden wird.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Kleidung> sucheKleidungFuerBuchung(@NotNull Kleidung kleidung) {
         kleidung.setVerfuegbarkeit(true);
@@ -86,7 +92,7 @@ public class Kleidungsservice {
      * @param kleidung Das zu prüfende Kleidungsstück.
      * @throws GueltigkeitException Für den Fall, wenn ein Parameter fehlt
      * oder nicht den definierten Fachregeln entspricht.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     private void kleidungWertePruefen (@NotNull Kleidung kleidung) {
         // Die Überprüfung der in dem Objekt gespeicherten Werte vor der übergabe an die DAO-Klasse
@@ -122,7 +128,7 @@ public class Kleidungsservice {
         } else if (art.startsWith("la")) {
             kleidung.setKleidungsart("Lat");
         } else {
-            throw new GueltigkeitException("Unbekannte Kleidungsart: Bitte 'Standard' oder 'Latein' angeben.");
+            throw new GueltigkeitException("Unbekannte Kleidungsart: Bitte 'Standard' oder 'Latina' angeben.");
         }
 
         // 4. Die Eingaben der Größe und Geschlechts werden vor der Übergabe an DAO standardisiert
@@ -136,7 +142,7 @@ public class Kleidungsservice {
      *
      * @return Eine Liste aller registrierten Kleidungsstücke.
      * @throws GueltigkeitException Falls sich keine Kleidung in der Datenbank befindet.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Kleidung> kleidungListePruefen() {
 
@@ -163,7 +169,7 @@ public class Kleidungsservice {
      * @param connection Die aktive Datenbankverbindung.
      * @param kleidung Das Kleidung-Objekt mit der ID und dem neuen Status. Darf nicht null sein.
      * @throws GueltigkeitException Falls eine der Validierungsregeln verletzt wird.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public void kleidungUpdateVerfuegbarkeit(@NotNull Connection connection,
                                              @NotNull Kleidung kleidung) {
@@ -200,7 +206,7 @@ public class Kleidungsservice {
      * Baut eine Datenbankverbindung auf und delegiert das Update der Verfügbarkeit an die Hauptmethode.
      *
      * @param kleidung Das Kleidung-Objekt mit der ID und dem neuen Status. Darf nicht null sein.
-     * @throws RuntimeException Falls ein Fehler beim Verbindungsaufbau oder Update auftritt.
+     * @throws DatenbankException Falls ein Fehler beim Verbindungsaufbau oder Update auftritt.
      */
     public void kleidungUpdateVerfuegbarkeit(@NotNull Kleidung kleidung) {
         try (Connection connection = DatabaseManager.getConnection()){

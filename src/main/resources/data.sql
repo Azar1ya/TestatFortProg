@@ -17,15 +17,15 @@ values ('Andrea', 'Baumann', 'w', 'DE92123456789876543210'),
 
 insert into Kleidung (Beschreibung, Groesse,
                       Geschlecht, Kleidungsart, Gruppenkostuem)
-values ('Aurora', 'M', 'w', 'Std', false),         -- женские
-       ('Pocachontas', 'XS', 'w', 'Lat', false),
+values ('Aurora', 'M', 'w', 'Std', false),         -- weiblich
+       ('Pocahontas', 'XS', 'w', 'Lat', false),
        ('Belle', 'S', 'w', 'Lat', false),
 
-       ('Phoenix', 'XL', 'm', 'Lat', false),       -- мужские
+       ('Phoenix', 'XL', 'm', 'Lat', false),       -- männlich
        ('Drachen', 'L', 'm', 'Std', false),
        ('Wind', 'S', 'm', 'Std', false),
 
-       ('Lilie-Formation', 'S', 'w', 'Lat', true), -- групповые
+       ('Lilie-Formation', 'S', 'w', 'Lat', true), -- für Gruppen
        ('Lilie-Formation', 'M', 'w', 'Lat', true),
        ('Lilie-Formation', 'L', 'w', 'Lat', true),
        ('Lilie-Formation', 'S', 'm', 'Lat', true),
