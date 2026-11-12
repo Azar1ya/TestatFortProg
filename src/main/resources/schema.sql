@@ -25,7 +25,7 @@ create table Kleidung
 (
     Kleid_ID       int auto_increment primary key,
     Beschreibung   varchar(50) not null,
-    Verfuegbarkeit boolean default true,
+    Verfuegbarkeit boolean not null default true,
     Groesse        varchar(2)  not null,
     Geschlecht     varchar(1)  not null,
     Kleidungsart   varchar(3)  not null,
