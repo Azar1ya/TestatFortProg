@@ -1,12 +1,16 @@
 package Bedienung;
 
 import Modell.TabellenFormatierbar;
+
 import Exception.GueltigkeitException;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
 import java.util.Scanner;
 import java.util.InputMismatchException;
 import java.util.concurrent.Callable;
@@ -17,6 +21,9 @@ import java.util.List;
  * Kapselt den Scanner und sorgt für fehlerresistente Benutzereingaben.
  */
 public class HelferMenu {
+    private static final DateTimeFormatter DATUM_FORMAT =
+            DateTimeFormatter.ofPattern("dd.MM.uuuu").withResolverStyle(ResolverStyle.STRICT);
+
     // Man muss den Scanner in dem Fall nicht schließen
     // Java Virtual Machine (JVM) schließt dieses beim Beenden von Programm automatisch
     Scanner sc = new Scanner(System.in);
@@ -88,10 +95,10 @@ public class HelferMenu {
             }
             else  {
                 try {
-                    return LocalDate.parse(datum, DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+                    return LocalDate.parse(datum, DATUM_FORMAT);
                 }
                 catch (DateTimeParseException e) {
-                    System.out.println("Ungültige Eingabe. Bitte geben Sie das Datum im Format TT.MM.JJJJ ein:");
+                    System.out.println("Ungültige Eingabe. Bitte geben Sie das Datum im Format TT.MM.JJJJ (inklusive führende Nullen) ein:");
                 }
             }
         }
