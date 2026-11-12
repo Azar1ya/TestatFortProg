@@ -13,7 +13,6 @@ import org.jetbrains.annotations.NotNull;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -29,33 +28,42 @@ public class Veranstaltungsservice {
     }
 
     /**
-     * Lädt alle Veranstaltungen, filtriert alle die früher als in einer Woche stehende aus
-     * und prüft, ob der Veranstaltungskalender leer ist.
+     * Lädt alle Veranstaltungen ohne Filter.
      *
-     * @return Eine Liste aller gefundenen Veranstaltungen.
-     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen in mindestens einer Woche
-     * in der Datenbank existieren.
-     * @throws RuntimeException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     * @return Eine Liste aller Veranstaltungen.
+     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen gefunden wurden.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
      */
     public List<Veranstaltung> veranstaltungListePruefen() {
-
         try (Connection conn = DatabaseManager.getConnection()) {
             List<Veranstaltung> veranstaltungen = veranstaltungDAO.ladeAlleVeranstaltungen(conn);
-
-            List<Veranstaltung> veranstaltungs = new ArrayList<>();
-            for (Veranstaltung v : veranstaltungen) {
-                if (!v.getDatum().isBefore(LocalDate.now().plusWeeks(1))) {
-                    veranstaltungs.add(v);
-                }
-            }
-
-            if (veranstaltungs.isEmpty()) {
+            if (veranstaltungen.isEmpty()) {
                 throw new GueltigkeitException("Keine Veranstaltungen gefunden.");
             }
-
-            return veranstaltungs;
+            return veranstaltungen;
+        } catch (SQLException fehler) {
+            throw new DatenbankException("Fehler beim Laden der Veranstaltungsliste.", fehler);
         }
-        catch (SQLException fehler) {
+    }
+
+    /**
+     * Lädt alle Veranstaltungen, die noch gebucht werden können.
+     *
+     * @return Eine Liste aller buchbaren (Datum liegt mindestens eine Woche in der Zukunft) Veranstaltungen.
+     * @throws GueltigkeitException Falls aktuell keine Veranstaltungen mit dem Datum in mindestens einer Woche existieren.
+     * @throws DatenbankException Falls ein Fehler bei der Datenbankkommunikation auftritt.
+     */
+    public List<Veranstaltung> buchbareVeranstaltungenPruefen() {
+        try (Connection conn = DatabaseManager.getConnection()) {
+            LocalDate fruehestens = LocalDate.now().plusWeeks(1);
+            List<Veranstaltung> buchbar = veranstaltungDAO.ladeAlleVeranstaltungen(conn).stream()
+                    .filter(v -> !v.getDatum().isBefore(fruehestens))
+                    .toList();
+            if (buchbar.isEmpty()) {
+                throw new GueltigkeitException("Keine buchbaren Veranstaltungen gefunden.");
+            }
+            return buchbar;
+        } catch (SQLException fehler) {
             throw new DatenbankException("Fehler beim Laden der Veranstaltungsliste.", fehler);
         }
     }
@@ -70,15 +78,19 @@ public class Veranstaltungsservice {
      *
      * @param v Das zu registrierende Veranstaltung-Objekt.
      * @throws GueltigkeitException Falls eine der Validierungsregeln für Name oder Datum verletzt wird.
-     * @throws RuntimeException Falls ein Fehler beim Speichern in der Datenbank auftritt.
+     * @throws DatenbankException Falls ein Fehler beim Speichern in der Datenbank auftritt.
      */
     public void registriereVeranstaltung(@NotNull Veranstaltung v) {
-
-
+        // 1. Titel der Veranstaltung prüfen
         if (v.getVatName() == null || v.getVatName().isBlank()) {
             throw new GueltigkeitException("Das Titelfeld darf nicht leer sein!");
         }
 
+        if (v.getVatName().trim().length() > 50) {
+            throw new GueltigkeitException("Der Veranstaltungstitel darf höchstens 50 Zeichen lang sein!");
+        }
+
+        // 2. Datum prüfen
         if (v.getDatum() == null) {
             throw new GueltigkeitException("Das Datum darf nicht leer sein!");
         }
@@ -91,6 +103,8 @@ public class Veranstaltungsservice {
         if (v.getDatum().isAfter(LocalDate.now().plusYears(2))) {
             throw new GueltigkeitException("Das Datum der Veranstaltung darf nur innerhalb der nächsten 2 Jahren liegen!");
         }
+
+        v.setVatName(v.getVatName().trim());
 
         // Es wird die Methode der DAO-Klasse aufgerufen und die erfassten Daten in der DB gespeichert
         try (Connection conn = DatabaseManager.getConnection()) {
