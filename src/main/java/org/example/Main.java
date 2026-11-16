@@ -1,8 +1,9 @@
 package org.example;
 
-import Bedienung.*;
-import Datenzugriff.*;
-import Fachlogik.*;
+import bedienung.*;
+import datenzugriff.*;
+import exception.DatenbankException;
+import fachlogik.*;
 
 /**
  * Die Hauptklasse der Anwendung.
@@ -18,7 +19,13 @@ public class Main {
      */
     void main(String[] args) {
         // 1. Allererster Schritt: Datenbank initialisieren
-        DatabaseManager.initialisiereDatenbank();
+        // (UPD: Wir können nicht System.exit in @initialisiereDatenbank testen)
+        try {
+            DatabaseManager.initialisiereDatenbank();
+        } catch (DatenbankException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
 
         // 2. DAO-Klassen
         KleidungDAO kleidungDAO = new KleidungDAO();
@@ -39,7 +46,7 @@ public class Main {
         TaenzerMenu taenzerMenu = new TaenzerMenu(helferMenu, taenzerService);
         KleidungsMenu kleidungsMenu = new KleidungsMenu(helferMenu, kleidungsservice);
         BuchungsMenu buchungsMenu = new BuchungsMenu(helferMenu, taenzerMenu, kleidungsMenu,
-                veranstaltungsMenu, buchungsService, taenzerService);
+                veranstaltungsMenu, buchungsService);
         HauptMenu hauptMenu = new HauptMenu(helferMenu, buchungsMenu,
                 taenzerMenu, kleidungsMenu, veranstaltungsMenu);
 
