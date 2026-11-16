@@ -1,10 +1,7 @@
--- Löschung, falls Tabellen vorhanden
-DROP TABLE IF EXISTS Buchungen CASCADE;
-DROP TABLE IF EXISTS Kleidung CASCADE;
-DROP TABLE IF EXISTS Taenzer CASCADE;
-DROP TABLE IF EXISTS Veranstaltungen CASCADE;
-
 -- Erstellung der Tabellen
+-- Schema der Anwendung (ohne zerstörende Befehle; der Neuaufbau erfolgt über neue Datenbank
+-- bzw. in den Tests über "DROP ALL OBJECTS" im Testcode).
+
 create table Veranstaltungen
 (
     VAT_ID   int auto_increment primary key,
