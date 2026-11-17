@@ -57,7 +57,7 @@ public class Veranstaltungsservice {
         try (Connection conn = DatabaseManager.getConnection()) {
             LocalDate fruehestens = LocalDate.now().plusWeeks(1);
             List<Veranstaltung> buchbar = veranstaltungDAO.ladeAlleVeranstaltungen(conn).stream()
-                    .filter(v -> !v.getDatum().isBefore(fruehestens))
+                    .filter(v -> v.istBuchbar(LocalDate.now()))
                     .toList();
             if (buchbar.isEmpty()) {
                 throw new GueltigkeitException("Keine buchbaren Veranstaltungen gefunden.");
@@ -95,7 +95,7 @@ public class Veranstaltungsservice {
             throw new GueltigkeitException("Das Datum darf nicht leer sein!");
         }
 
-        if (v.getDatum().isBefore(LocalDate.now().plusWeeks(1))) {
+        if (!v.istBuchbar(LocalDate.now())) {
             throw new GueltigkeitException("Die Veranstaltung darf nicht in der Vergangenheit liegen und" +
                     " muss mindestens 1 Woche vorher erfasst werden!");
         }
