@@ -28,14 +28,16 @@ public class Veranstaltung implements TabellenFormatierbar {
     private String vatName;
     private LocalDate datum;
 
+    public static final int MINDESTVORLAUF_WOCHEN = 1;
+
     // Ohne ID
     public Veranstaltung(String vatName, LocalDate datum) {
         this.vatName = vatName;
         this.datum = datum;
     }
 
-    /** Eine Veranstaltung ist buchbar, wenn sie mindestens eine Woche nach dem übergebenen Tag liegt. */
+    /** Eine Veranstaltung ist buchbar, wenn sie mindestens eine Woche nach dem Bezugstag liegt. */
     public boolean istBuchbar(LocalDate heute) {
-        return !datum.isBefore(heute.plusWeeks(1));
+        return !datum.isBefore(heute.plusWeeks(MINDESTVORLAUF_WOCHEN));
     }
 }

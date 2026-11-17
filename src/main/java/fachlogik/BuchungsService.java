@@ -75,7 +75,7 @@ public class BuchungsService {
                 }
 
                 // 2. Prüfen, ob die Veranstaltung mindestens eine Woche im Voraus liegt
-                if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1))){
+                if (!veranstaltung.istBuchbar(LocalDate.now())){
                     throw new GueltigkeitException("Die Anmeldung zu einer Veranstaltung soll " +
                             "mindestens eine Woche vorher erfolgen.");
                 }
