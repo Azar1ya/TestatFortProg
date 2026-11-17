@@ -32,11 +32,15 @@ import static org.junit.jupiter.api.Assertions.*;
  * Integrationstests für den Anwendungsfall "Buchung erstellen" mit einer tatsächlichen
  * (In-Memory-)Datenbank. Der Ausgangszustand wird vor jedem Test durch {@link DatenBankTestBasis}
  * aus schema.sql und testdata.sql neu hergestellt.
- *
- * Testdaten (siehe testdata.sql): Tänzer 5 (m) hat keine Buchung; Veranstaltungen 4-6 sind buchbar,
- * 2 (vergangen) und 3 (weniger als 1 Woche) nicht; Kleid 6 (Einzel, m) und Kleid 11 (Gruppe, m) sind frei.
+ * <p>
+ * Wichtige Testdaten (siehe testdata.sql):
+ * <ul>
+ *   <li>Tänzer 5 (männlich) hat noch keine Buchung; Tänzerin 3 ist bereits für Veranstaltung 5 angemeldet.</li>
+ *   <li>Veranstaltungen 4 bis 6 sind buchbar, Veranstaltung 2 ist vergangen, Veranstaltung 3 findet in 3 Tagen statt.</li>
+ *   <li>Kleid 6 (männlich, Einzelkostüm) und Kleid 11 (männlich, Gruppenkostüm) sind frei;
+ *       Kleid 5 ist bereits verliehen; Kleid 2 ist weiblich und frei.</li>
+ * </ul>
  */
-
 public class BuchungsServiceTest extends DatenBankTestBasis {
 
     private static final int TAENZER_OHNE_BUCHUNG = 5;
@@ -46,11 +50,22 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
 
     private BuchungsService buchungsService;
 
+    /**
+     * Erzeugt vor jedem Test einen BuchungsService mit den echten DAO-Klassen.
+     * Läuft nach dem Zurücksetzen der Datenbank in {@link DatenBankTestBasis}.
+     */
     @BeforeEach
     void serviceAufbauen() {
         buchungsService = erzeugeService(new BuchungDAO());
     }
 
+    /**
+     * Baut einen BuchungsService mit der übergebenen BuchungDAO auf.
+     * Dadurch kann ein Test gezielt eine fehlerhafte DAO einsetzen (z. B. für den Rollback-Test).
+     *
+     * @param buchungDAO Die zu verwendende Buchung-DAO.
+     * @return Der vollständig verdrahtete BuchungsService.
+     */
     private BuchungsService erzeugeService(BuchungDAO buchungDAO) {
         KleidungDAO kleidungDAO = new KleidungDAO();
         return new BuchungsService(buchungDAO, new TaenzerDAO(), kleidungDAO,
@@ -59,6 +74,14 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
 
     // ---------------------------------------------------------------- Normalfälle (Commit)
 
+    /**
+     * Anwendungsfall Buchung erstellen, Normalfall (Commit).
+     * <p>
+     * <b>Ausgangslage:</b> Tänzer 5 hat keine Buchung, Veranstaltung 5 ist buchbar, Kleid 6 ist ein freies Einzelkostüm.<br>
+     * <b>Aktion:</b> Einzelbuchung (kein Team) für Tänzer 5, Veranstaltung 5 und Kleid 6 erstellen.<br>
+     * <b>Erwartetes Ergebnis:</b> Es gibt genau eine Buchung mehr, die Gebühr beträgt 50.00
+     * und Kleid 6 ist nicht mehr verfügbar (beide Schreibschritte wurden übernommen).
+     */
     @Test
     @DisplayName("Einzelbuchung: Buchung gespeichert, Gebühr 50.00, Kleidung nicht mehr verfügbar")
     void einzelbuchungWirdGespeichert() throws SQLException {
@@ -72,6 +95,13 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         assertFalse(istVerfuegbar(KLEID_EINZEL_FREI), "Gebuchte Kleidung muss als verliehen markiert sein");
     }
 
+    /**
+     * Anwendungsfall Buchung erstellen, Normalfall für Teams (Gebührenregel).
+     * <p>
+     * <b>Ausgangslage:</b> Tänzer 5 hat keine Buchung, Kleid 11 ist ein freies Gruppenkostüm.<br>
+     * <b>Aktion:</b> Teambuchung (Teil des Teams) für Tänzer 5, Veranstaltung 5 und Kleid 11 erstellen.<br>
+     * <b>Erwartetes Ergebnis:</b> Die Gebühr beträgt 0.00 und Kleid 11 ist nicht mehr verfügbar.
+     */
     @Test
     @DisplayName("Teambuchung mit Gruppenkostüm: Gebühr 0.00")
     void teambuchungIstGebuehrenfrei() throws SQLException {
@@ -84,6 +114,15 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
 
     // ---------------------------------------------------------------- Rollback
 
+    /**
+     * Transaktion, Fehlerfall mit nachgewiesenem Rollback.
+     * <p>
+     * <b>Ausgangslage:</b> Kleid 6 ist verfügbar; die eingesetzte BuchungDAO wirft beim Einfügen absichtlich eine
+     * SQLException. Der erste Schreibschritt (Kleidungsstatus ändern) gelingt also, der zweite (Buchung einfügen) scheitert.<br>
+     * <b>Aktion:</b> Eine gültige Einzelbuchung erstellen.<br>
+     * <b>Erwartetes Ergebnis:</b> Es wird eine {@link DatenbankException} geworfen. Der Datenbestand ist unverändert:
+     * Kleid 6 ist weiterhin verfügbar, die Anzahl der Buchungen ist gleich und für Tänzer 5 existiert keine Buchung.
+     */
     @Test
     @DisplayName("Rollback: Fehler beim 2. Schreibschritt lässt Kleidungsstatus und Buchungen unverändert")
     void fehlerBeimZweitenSchreibschrittMachtAllesRueckgaengig() throws SQLException {
@@ -110,6 +149,14 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
 
     // ---------------------------------------------------------------- Fachliche Ablehnungen
 
+    /**
+     * Fehlerfall: Doppelbuchung.
+     * <p>
+     * <b>Ausgangslage:</b> Tänzerin 3 ist laut Testdaten bereits für Veranstaltung 5 angemeldet; Kleid 2 ist frei.<br>
+     * <b>Aktion:</b> Tänzerin 3 erneut für Veranstaltung 5 buchen.<br>
+     * <b>Erwartetes Ergebnis:</b> Ablehnung mit {@link BuchungBereitsVorhandenException};
+     * die Anzahl der Buchungen bleibt gleich und Kleid 2 bleibt verfügbar.
+     */
     @Test
     @DisplayName("Doppelbuchung desselben Tänzers für dieselbe Veranstaltung wird abgelehnt")
     void doppelbuchungWirdAbgelehnt() throws SQLException {
@@ -123,6 +170,14 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         assertTrue(istVerfuegbar(2), "Kleidung darf nicht verändert werden");
     }
 
+    /**
+     * Fehlerfall: Kleidungsstück ist bereits verliehen.
+     * <p>
+     * <b>Ausgangslage:</b> Kleid 5 (männlich, Einzelkostüm) ist laut Testdaten bereits verliehen.<br>
+     * <b>Aktion:</b> Tänzer 5 bucht als Einzeltänzer Kleid 5.<br>
+     * <b>Erwartetes Ergebnis:</b> Ablehnung mit {@link KleidungsStatusException};
+     * es entsteht keine Buchung und Kleid 5 bleibt als verliehen markiert.
+     */
     @Test
     @DisplayName("Bereits verliehenes Kleidungsstück wird abgelehnt, nichts wird gespeichert")
     void verlieheneKleidungWirdAbgelehnt() throws SQLException {
@@ -136,6 +191,14 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         assertFalse(istVerfuegbar(5), "Status bleibt 'verliehen'");
     }
 
+    /**
+     * Fehlerfall: Geschlecht von Tänzer und Kleidungsstück passen nicht zusammen.
+     * <p>
+     * <b>Ausgangslage:</b> Tänzer 5 ist männlich, Kleid 2 ist weiblich und frei.<br>
+     * <b>Aktion:</b> Tänzer 5 bucht Kleid 2.<br>
+     * <b>Erwartetes Ergebnis:</b> Ablehnung mit {@link GueltigkeitException};
+     * keine neue Buchung, Kleid 2 bleibt verfügbar.
+     */
     @Test
     @DisplayName("Geschlecht von Tänzer und Kleidung passen nicht zusammen: Ablehnung")
     void falschesGeschlechtWirdAbgelehnt() throws SQLException {
@@ -149,6 +212,14 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         assertTrue(istVerfuegbar(2));
     }
 
+    /**
+     * Grenzfall: Veranstaltung liegt weniger als eine Woche in der Zukunft.
+     * <p>
+     * <b>Ausgangslage:</b> Veranstaltung 3 findet laut Testdaten in 3 Tagen statt.<br>
+     * <b>Aktion:</b> Tänzer 5 bucht Kleid 6 für Veranstaltung 3.<br>
+     * <b>Erwartetes Ergebnis:</b> Ablehnung mit {@link GueltigkeitException};
+     * keine neue Buchung, Kleid 6 bleibt verfügbar.
+     */
     @Test
     @DisplayName("Veranstaltung weniger als 1 Woche entfernt: Ablehnung")
     void zuKurzfristigeVeranstaltungWirdAbgelehnt() throws SQLException {
@@ -164,12 +235,25 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
 
     // ---------------------------------------------------------------- Hilfsmethoden
 
+    /**
+     * Erstellt ein Buchung-Objekt für Tänzer 5 und die buchbare Veranstaltung 5.
+     *
+     * @param teilDesTeams true für eine Teambuchung, false für eine Einzelbuchung.
+     * @param kleidID Die ID des zu buchenden Kleidungsstücks.
+     * @return Die (noch nicht gespeicherte) Buchung.
+     */
     private Buchung neueBuchung(boolean teilDesTeams, int kleidID) {
         Buchung buchung = new Buchung(VERANSTALTUNG_BUCHBAR, TAENZER_OHNE_BUCHUNG, kleidID);
         buchung.setTeilDesTeams(teilDesTeams);
         return buchung;
     }
 
+    /**
+     * Zählt die Zeilen der Tabelle Buchungen über eine eigene, neue Verbindung.
+     * Dadurch wird der tatsächlich festgeschriebene Datenbestand geprüft (nicht eine offene Transaktion).
+     *
+     * @return Die Anzahl der Buchungen in der Datenbank.
+     */
     private int zaehleBuchungen() throws SQLException {
         try (Connection conn = DatabaseManager.getConnection();
              Statement stmt = conn.createStatement();
@@ -179,6 +263,12 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         }
     }
 
+    /**
+     * Liest den Verfügbarkeitsstatus eines Kleidungsstücks direkt aus der Datenbank.
+     *
+     * @param kleidID Die ID des Kleidungsstücks. Es muss in den Testdaten existieren.
+     * @return true, wenn das Kleidungsstück verfügbar ist.
+     */
     private boolean istVerfuegbar(int kleidID) throws SQLException {
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement("SELECT Verfuegbarkeit FROM Kleidung WHERE Kleid_ID = ?")) {
@@ -190,7 +280,13 @@ public class BuchungsServiceTest extends DatenBankTestBasis {
         }
     }
 
-    /** Liefert die Gebühr der Buchung oder null, falls keine Buchung existiert. */
+    /**
+     * Liest die Gebühr einer Buchung direkt aus der Datenbank.
+     *
+     * @param vatID Die ID der Veranstaltung.
+     * @param taenzerID Die ID des Tänzers.
+     * @return Die Gebühr der Buchung oder null, falls keine Buchung existiert.
+     */
     private BigDecimal holeGebuehr(int vatID, int taenzerID) throws SQLException {
         try (Connection conn = DatabaseManager.getConnection();
              PreparedStatement pstmt = conn.prepareStatement(
