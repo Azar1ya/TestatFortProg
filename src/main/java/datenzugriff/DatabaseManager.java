@@ -9,6 +9,11 @@ import java.sql.SQLException;
  */
 public class DatabaseManager {
 
+    // Nur für Tests: überschreibt die Verbindungs-URL, z. B. um einen Verbindungsfehler zu simulieren
+    private static String urlUeberschreibung = null;
+    public static void setzeUrlFuerTest(String url) {urlUeberschreibung = url;}
+    public static void setzeUrlZurueck() {urlUeberschreibung = null;}
+
     private static boolean testModus = false;
 
     public static void aktiviereTestModus() {
@@ -66,6 +71,9 @@ public class DatabaseManager {
      * @throws SQLException Falls der Verbindungsaufbau zur Datenbank fehlschlägt.
      */
     public static Connection getConnection() throws SQLException {
+        if (urlUeberschreibung != null) {
+            return DriverManager.getConnection(urlUeberschreibung, USER, PASSWORD);
+        }
         if (testModus) {
             return DriverManager.getConnection(MEMORY_URL, USER, PASSWORD);
         }

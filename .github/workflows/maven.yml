@@ -23,3 +23,14 @@ jobs:
 
       - name: Build and Test with Maven
         run: mvn -B clean test --file pom.xml
+
+      - name: Build and Test with Maven
+        run: mvn -B clean verify --file pom.xml
+
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestatFortProg-jar
+          path: |
+            target/*.jar
+            !target/original-*.jar
