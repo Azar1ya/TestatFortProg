@@ -150,20 +150,24 @@ public class HelferMenu {
 
     /**
      * Generiert dynamisch eine formatierte Konsolentabelle aus einer Liste von Objekten.
-     * Führt die übergebene Service-Methode zur Datenbeschaffung aus und behandelt leere Ergebnisse oder Datenbankfehler.
+     * Führt die übergebene Service-Methode zur Datenbeschaffung aus. Meldet der Service ein
+     * fachliches Problem (z.B. keine Ergebnisse) per GueltigkeitException, wird deren Meldung
+     * als "Hinweis" ausgegeben. Alle anderen Fehler (z.B. Datenbankfehler) werden als
+     * "Systemfehler" ausgegeben.
      *
-     * @param text Der Titel der Tabelle.
-     * @param platzhalter Der Format-String (z.B. "%-10s") für die Spaltenausrichtung.
-     * @param gibObject Ein Array mit den Bezeichnungen der Tabellenköpfe.
+     * @param text           Der Titel der Tabelle.
+     * @param platzhalter    Der Format-String (z.B. "%-10s") für die Spaltenausrichtung.
+     * @param spaltenKoepfe  Ein Array mit den Bezeichnungen der Tabellenköpfe.
      * @param datenBeschaffen Ein Callable (Service-Methode), das eine Liste von TabellenFormatierbar-Objekten liefert.
+     * @return true, wenn die Tabelle ausgegeben wurde; false, wenn stattdessen eine Fehlermeldung ausgegeben wurde.
      */
-    public boolean ladeUndDruckeTabelle (String text, String platzhalter, Object[] gibObject,
+    public boolean ladeUndDruckeTabelle (String text, String platzhalter, Object[] spaltenKoepfe,
                                       Callable<List<? extends TabellenFormatierbar>> datenBeschaffen) {
         System.out.println();
         System.out.println(text);
         System.out.println();
 
-        String kopfzeile = String.format(platzhalter, gibObject);
+        String kopfzeile = String.format(platzhalter, spaltenKoepfe);
         String trennlinie = "-".repeat(kopfzeile.replace(System.lineSeparator(),"").length());
 
         try {
@@ -188,7 +192,6 @@ public class HelferMenu {
      * Führt eine übergebene Speicher-Operation (Lambda) aus und fängt alle auftretenden Fehler sicher ab.
      * Gibt dem Benutzer direktes Feedback über Erfolg oder Art des Fehlers in der Konsole aus.
      *
-     * @return true, wenn die Tabelle ausgegeben wurde
      * @param speichern true, wenn der Nutzer die Eingaben speichern möchte, false bei Abbruch.
      * @param objekt Die auszuführende Service-Methode (z.B. registriereTaenzer) als Lambda-Ausdruck.
      */
