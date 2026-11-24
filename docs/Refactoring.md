@@ -1,4 +1,4 @@
-# Refactoring: Tabellenausgabe in HelferMenu
+# Refactoring 1: Tabellenausgabe in HelferMenu
 
 ## Ausgangslage
 Die formatierte Konsolenausgabe einer Tabelle samt Fehlerbehandlung kam im ehemaligen KonsolenMenu
@@ -136,3 +136,61 @@ Puffer umgeleitet und von dort geprüft. Die Aktion ist in allen drei Fällen de
 | `technischerFehlerWirdAlsSystemfehlerAusgegeben` | Die Datenbeschaffung wirft `DatenbankException`                               | Rückgabe `false`; Ausgabe enthält "Systemfehler: Fehler beim Laden", aber weder "Hinweis:" noch eine Tabelle       |
 
 Die Tests liegen in `src/test/java/bedienung/HelferMenuTest.java`.
+
+---
+
+# Refactoring 2: Regel "Mindestvorlauf" in Veranstaltung
+
+## Ausgangslage
+Die Fachregel "Eine Veranstaltung muss mindestens eine Woche im Voraus liegen" war an drei Stellen
+einzeln umgesetzt, jeweils mit eigenem Datumsvergleich und eigenem `plusWeeks(1)`:
+`Veranstaltungsservice.buchbareVeranstaltungenPruefen`, `Veranstaltungsservice.registriereVeranstaltung`
+und `BuchungsService.erstelleBuchung`. Die Klasse `Veranstaltung` selbst enthielt keine Fachregel.
+
+## Ziel
+- **Duplikate vermeiden:** Die Regel steht nur noch an einer Stelle. Eine Änderung (z.B. zwei Wochen
+  statt einer) betrifft nur eine Konstante.
+- **Verantwortlichkeiten:** Die Regel gehört zur `Veranstaltung`, die Services fragen nur noch,
+  ob sie buchbar ist.
+- **Testbarkeit:** Das Datum wird als Parameter übergeben, die Regel ist mit festen Daten testbar.
+
+## Vorher und Nachher
+| Stelle | Vorher | Nachher |
+|---|---|---|
+| `Veranstaltung` | enthält keine Fachregel | `MINDESTVORLAUF_WOCHEN = 1` und `istBuchbar(LocalDate heute)` |
+| `Veranstaltungsservice.buchbareVeranstaltungenPruefen` | `.filter(v -> !v.getDatum().isBefore(fruehestens))` mit eigenem `plusWeeks(1)` | `.filter(v -> v.istBuchbar(heute))` |
+| `Veranstaltungsservice.registriereVeranstaltung` | `if (v.getDatum().isBefore(LocalDate.now().plusWeeks(1)))` | `if (!v.istBuchbar(LocalDate.now()))` |
+| `BuchungsService.erstelleBuchung` | `if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1)))` | `if (!veranstaltung.istBuchbar(LocalDate.now()))` |
+
+Neue Methode in `Veranstaltung`:
+```java
+public static final int MINDESTVORLAUF_WOCHEN = 1;
+
+public boolean istBuchbar(LocalDate heute) {
+    return !datum.isBefore(heute.plusWeeks(MINDESTVORLAUF_WOCHEN));
+}
+```
+
+## Begründung
+- **Duplikate:** Drei einzelne Datumsvergleiche wurden durch einen Aufruf derselben Methode ersetzt.
+- **Verantwortlichkeiten:** Die Fachregel steht in der Fachklasse, nicht verstreut in den Services.
+- **Verständlichkeit:** `istBuchbar(heute)` sagt, was geprüft wird, `isBefore(...plusWeeks(1))` nur, wie.
+- **Testbarkeit:** Die Regel kann mit festen Daten geprüft werden, ohne Datenbank und ohne die
+  aktuelle Uhrzeit.
+
+## Was sich verändert hat und was nicht
+Verhalten und Fehlermeldungen sind unverändert. Geändert wurde nur, wo die Regel steht.
+
+## Absicherung durch Tests
+| Testfall | Ausgangslage | Erwartetes Ergebnis |
+|---|---|---|
+| `VeranstaltungTest.genauEineWocheEntferntIstBuchbar` | Veranstaltung liegt genau eine Woche nach heute (Grenzfall) | `istBuchbar` liefert `true` |
+| `VeranstaltungTest.einenTagZuKurzfristigIstNichtBuchbar` | Veranstaltung liegt einen Tag vor Ablauf der Woche (Grenzfall) | `istBuchbar` liefert `false` |
+| `VeranstaltungTest.weitInDerZukunftIstBuchbar` | Veranstaltung liegt ein Jahr in der Zukunft | `istBuchbar` liefert `true` |
+| `VeranstaltungTest.vergangeneVeranstaltungIstNichtBuchbar` | Veranstaltung lag gestern | `istBuchbar` liefert `false` |
+| `VeranstaltungsserviceTest.datumUnterEinerWocheWirdAbgelehnt` | Registrierung mit Datum in 6 Tagen | Ablehnung, Meldung nennt "1 Woche" |
+| `BuchungsServiceTest.zuKurzfristigeVeranstaltungWirdAbgelehnt` | Buchung für Veranstaltung in 3 Tagen | Ablehnung, keine neue Buchung |
+| `BuchungsServicePruefungTest.veranstaltungInGenauEinerWocheIstBuchbar` | Veranstaltung in genau 7 Tagen (Integrationstest) | Keine Ablehnung |
+
+Die Unit-Tests liegen in `src/test/java/modell/VeranstaltungTest.java`, die Service-Tests in
+`src/test/java/fachlogik/`.
