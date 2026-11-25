@@ -27,15 +27,48 @@ values ('Aurora', 'M', 'w', 'Std', false),         -- weiblich
 
        ('Lilie-Formation', 'S', 'w', 'Lat', true); -- für Gruppen
 
+insert into Kleidung (Beschreibung, Groesse, Geschlecht, Kleidungsart, Gruppenkostuem)
+values ('Cinderella', 'S', 'w', 'Std', false),             -- weiblich
+       ('Rapunzel', 'M', 'w', 'Lat', false),
+       ('Arielle', 'XS', 'w', 'Lat', false),
+       ('Jasmin', 'S', 'w', 'Lat', false),
+       ('Mulan', 'M', 'w', 'Std', false),
+       ('Tiana', 'L', 'w', 'Std', false),
+       ('Elsa', 'S', 'w', 'Std', false),
+       ('Merida', 'M', 'w', 'Lat', false),
+       ('Schneewittchen', 'L', 'w', 'Std', false),
+       ('Esmeralda', 'XS', 'w', 'Lat', false),
+       ('Mondgöttin', 'M', 'w', 'Std', false),
+       ('Feuervogel', 'XL', 'w', 'Lat', false),
+
+       ('Aladdin', 'L', 'm', 'Lat', false),                -- männlich
+       ('Simba', 'M', 'm', 'Lat', false),
+       ('Herkules', 'XL', 'm', 'Std', false),
+       ('Tarzan', 'L', 'm', 'Lat', false),
+       ('Prinz Eric', 'M', 'm', 'Std', false),
+       ('Gaston', 'XL', 'm', 'Std', false),
+       ('Sturmwolke', 'S', 'm', 'Std', false),
+       ('Zauberer', 'L', 'm', 'Std', false),
+       ('Seeräuber', 'M', 'm', 'Lat', false),
+       ('Phantom', 'XL', 'm', 'Std', false),
+       ('Piratenkapitän', 'L', 'm', 'Lat', false),
+       ('Waldgeist', 'XS', 'm', 'Lat', false),
+
+       ('Rosen-Formation', 'S', 'w', 'Std', true),         -- für Gruppen
+       ('Sternenregen-Formation', 'M', 'w', 'Lat', true),
+       ('Meereswellen-Formation', 'XS', 'w', 'Lat', true),
+       ('Schwarzer-Schwan-Gruppe', 'M', 'w', 'Std', true),
+       ('Feuertänzer-Formation', 'L', 'm', 'Lat', true),
+       ('Ritter-Formation', 'L', 'm', 'Std', true);
 
 insert into Buchungen (VAT_ID, Taenzer_ID,
                        Kleid_ID, TeilDesTeams, Gebuehr)
 values (1, 1, 1, false, 50.00),
        (2, 4, 5, false, 50.00),
        (4, 2, 7, true, 0.00),
-       (4, 6, 11, true, 0.00),
+       (4, 6, 4, false, 50.00),
        (5, 3, 3, false, 50.00);
 
 update Kleidung
 set Verfuegbarkeit = false
-where Kleid_ID in (1, 3, 5, 7, 11);
+where Kleid_ID in (1, 3, 4, 5, 7);
