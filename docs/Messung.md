@@ -6,7 +6,7 @@ Wie lange dauert das Erstellen einer Buchung (`BuchungsService.erstelleBuchung`,
 Transaktion), und **steigt die Zeit pro Buchung**, wenn mehr Tänzer und Kleidungsstücke in der Datenbank sind?
 
 Hintergrund: Jede Buchung führt mehrere Datenbankzugriffe aus (Tänzer, Veranstaltung, Doppelbuchungsprüfung,
-Kleidung lesen; Kleidungsstatus ändern; Buchung einfügen). Gemessen wird, ob die Laufzeit pro Buchung bei
+Kleidung lesen, Kleidungsstatus ändern, Buchung einfügen). Gemessen wird, ob die Laufzeit pro Buchung bei
 wachsendem Datenbestand stabil bleibt. Eine Leistungssteigerung ist nicht das Ziel.
 
 ## 2. Testdaten
@@ -19,7 +19,7 @@ Vor jedem Messlauf wird die In-Memory-Datenbank vollständig neu aufgebaut:
 
 Es wird **eine** gemeinsame Veranstaltung (ID 5, buchbar) verwendet. Jeder neue Tänzer bucht ein eigenes
 Kleidungsstück, sodass jede Buchung gültig ist. Nach dem Lauf wird geprüft, dass genau n neue Buchungen
-vorhanden sind; sonst bricht das Programm ab (kein ungültiges Messergebnis).
+vorhanden sind. Sonst bricht das Programm ab (kein ungültiges Messergebnis).
 
 ## 3. Messgröße und Vorgehen
 
@@ -34,7 +34,7 @@ vorhanden sind; sonst bricht das Programm ab (kein ungültiges Messergebnis).
 
 1. Projekt in IntelliJ öffnen, Maven-Abhängigkeiten laden.
 2. `src/test/java/messung/LaufzeitMessung.java` öffnen und `main` starten (Run).
-3. Die Tabelle wird auf der Konsole ausgegeben. Zum Vergleichen den Lauf auf demselben Rechner wiederholen.
+3. Die Tabelle wird auf der Konsole ausgegeben.
 
 ## 5. Ergebnis
 

@@ -1,6 +1,6 @@
 # Anforderungszuordnung und Testfälle
 
-Alle Tests: `mvn clean test`. Gesamt **39 automatisierte Tests**, davon **26 mit tatsächlicher Datenbank**
+Alle Tests: `mvn clean test`. Gesamt **46 automatisierte Tests**, davon **26 mit tatsächlicher Datenbank**
 (In-Memory-H2, vor jedem Test frisch aufgebaut) und 13 ohne Datenbank.
 
 ## 1. Anforderungen zu Funktionen und Tests
@@ -71,6 +71,16 @@ Alle Tests: `mvn clean test`. Gesamt **39 automatisierte Tests**, davon **26 mit
 | Grenzfall | Datum in 6 Tagen / in 2 Jahren + 1 Tag | Veranstaltung registrieren | Ablehnung (Frist 1 Woche / 2 Jahre) | `datumUnterEinerWocheWirdAbgelehnt`, `datumJenseitsZweiJahrenWirdAbgelehnt` |
 | Fehler | Titel mit 51 Zeichen | Veranstaltung registrieren | Ablehnung, Meldung nennt 50 Zeichen | `zuLangerTitelWirdAbgelehnt` |
 
+### Übergreifend: Tabellenausgabe in der Konsole (Absicherung Refactoring 1)
+ 
+Betrifft alle Listenansichten der drei Anwendungsfälle (Tänzer, Buchungen, Kleidung, Veranstaltungen). Die Datenbeschaffung wird durch ein Lambda ersetzt, die Konsolenausgabe wird abgefangen und geprüft.
+ 
+| Fall | Ausgangslage | Aktion | Erwartetes Ergebnis | Test |
+|---|---|---|---|---|
+| Normal | Datenbeschaffung liefert eine Zeile (ID 1, Anna) | `ladeUndDruckeTabelle` aufrufen | Rückgabe `true`; Kopf- und Datenzeile ausgegeben, weder "Hinweis:" noch "Systemfehler:" | `tabelleWirdAusgegebenWennDatenVorhanden` |
+| Fehler (fachlich) | Datenbeschaffung wirft `GueltigkeitException` ("Keinen Tänzer gefunden.") | `ladeUndDruckeTabelle` aufrufen | Rückgabe `false`; "Hinweis: Keinen Tänzer gefunden.", keine Tabelle, kein "Systemfehler:" | `fachlicheAblehnungWirdAlsHinweisAusgegeben` |
+| Fehler (technisch) | Datenbeschaffung wirft `DatenbankException` | `ladeUndDruckeTabelle` aufrufen | Rückgabe `false`; "Systemfehler: Fehler beim Laden", keine Tabelle, kein "Hinweis:" | `technischerFehlerWirdAlsSystemfehlerAusgegeben` |
+
 ## 3. Testklassen im Überblick
 
 | Klasse | Art | Anzahl |
@@ -84,4 +94,6 @@ Alle Tests: `mvn clean test`. Gesamt **39 automatisierte Tests**, davon **26 mit
 | `VeranstaltungsserviceTest` | ohne Datenbank | 3 |
 | `KleidungsserviceTest` | ohne Datenbank | 3 |
 | `VerbindungsfehlerTest` | ohne Datenbank | 2 |
+| `VeranstaltungTest` | ohne Datenbank | 4 |
+| `HelferMenuTest` | ohne Datenbank | 3 |
 | **Summe** | | **39** |
