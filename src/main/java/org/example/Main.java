@@ -23,7 +23,7 @@ public class Main {
         try {
             DatabaseManager.initialisiereDatenbank();
         } catch (DatenbankException e) {
-            System.err.println(e.getMessage());
+            System.err.println(e.getMessage() + e.getCause());
             System.exit(1);
         }
 

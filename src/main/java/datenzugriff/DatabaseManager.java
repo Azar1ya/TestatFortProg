@@ -1,5 +1,7 @@
 package datenzugriff;
 
+import exception.DatenbankException;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -59,7 +61,7 @@ public class DatabaseManager {
                     ? "Datenbank wurde neu aufgebaut und mit Startdaten befüllt."
                     : "Bestehende Datenbank wird verwendet.");
         } catch (SQLException e) {
-            System.err.println("Kritischer Fehler beim Datenbank-Setup: " + e.getMessage());
+            throw new DatenbankException("Kritischer Fehler beim Datenbank-Setup: ", e);
         }
     }
 
