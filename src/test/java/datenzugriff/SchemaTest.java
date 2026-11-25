@@ -12,7 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+//Halo
 /**
  * Tests, dass das tatsächlich angelegte Datenbankschema die Datenbeziehungen schützt
  * (Fremdschlüssel und Eindeutigkeit der Tabelle Buchungen). Die Tests schreiben absichtlich direkt per SQL,
