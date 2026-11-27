@@ -220,4 +220,33 @@ public class BuchungsService {
         }
     }
 
+    /**
+     * Prüft, ob ein Kleidungsstück zu den Filterwerten passt und verfügbar ist,
+     * also in der Auswahlliste für diesen Filter enthalten ist.
+     *
+     * @param filter     Filterobjekt, mit dem die Auswahlliste erzeugt wird
+     * @param kleidungId die zu prüfende Kleidungs-ID
+     * @throws GueltigkeitException wenn die ID nicht in der Auswahlliste enthalten ist
+     */
+    public void pruefeKleidungInAuswahl(@NotNull Kleidung filter, int kleidungId) {
+        boolean inAuswahl = kleidungsservice.sucheKleidungFuerBuchung(filter).stream()
+                .anyMatch(k -> k.getKleidID() == kleidungId);
+        if (!inAuswahl) {
+            throw new GueltigkeitException("Das Kleidungsstück mit der ID " + kleidungId
+                    + " steht nicht in der Auswahlliste.");
+        }
+    }
+
+    /**
+     * Erstellt eine Buchung nur, wenn das gewählte Kleidungsstück in der Auswahlliste
+     * für den Filter enthalten ist. Danach wird wie in {@link #erstelleBuchung(Buchung)} gebucht.
+     *
+     * @param buchung die zu erstellende Buchung, mit gesetzter Kleidungs-ID
+     * @param filter  Filterobjekt, mit dem die Auswahlliste erzeugt wurde
+     * @throws GueltigkeitException wenn die Kleidungs-ID nicht in der Auswahlliste enthalten ist
+     */
+    public void erstelleBuchungAusAuswahl(@NotNull Buchung buchung, @NotNull Kleidung filter) {
+        pruefeKleidungInAuswahl(filter, buchung.getKleidID());
+        erstelleBuchung(buchung);
+    }
 }
