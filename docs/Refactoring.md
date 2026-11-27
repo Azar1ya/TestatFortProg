@@ -108,16 +108,16 @@ Die Methode wird derzeit an 6 Stellen im Programmcode verwendet. Der Aufruf in `
   beziehungsweise `DatenbankException`.
 
 ## Was sich verändert hat und was nicht
-| Aspekt | Vorher | Nachher |
-|---|---|---|
-| Fachliche Ablehnung | "Hinweis: …" | unverändert |
-| Technischer Fehler | "Systemfehler: …" (nur `RuntimeException`) | "Systemfehler: …" (alle `Exception`, auch geprüfte) |
-| Tabelleninhalt (Tänzer) | alle Datensätze, gleiches Spaltenformat | unverändert |
-| Ausgabe-Details | feste Trennlinie, keine Leerzeilen | Trennlinie aus Kopfzeilenlänge, Leerzeilen um den Titel |
-| Kleidung | Spalte "Verfügbarkeit" | Spalte "Verfügbar", angepasste Spaltenbreiten |
-| Veranstaltungen | Ausgabe in Listen-Schreibweise (`Arrays.toString`) | echte Tabelle mit Spaltenköpfen |
-| Technischer Fehler (Buchungen) | zusätzlich `fehler.printStackTrace()` | nur noch "Systemfehler: …", kein Stacktrace |
-| Buchungen | Spalte "Gebühren", Breite 12 | Spalte "Gebühr", Breite 6 |
+| Aspekt                         | Vorher                                             | Nachher                                                 |
+|--------------------------------|----------------------------------------------------|---------------------------------------------------------|
+| Fachliche Ablehnung            | "Hinweis: …"                                       | unverändert                                             |
+| Technischer Fehler             | "Systemfehler: …" (nur `RuntimeException`)         | "Systemfehler: …" (alle `Exception`, auch geprüfte)     |
+| Tabelleninhalt (Tänzer)        | alle Datensätze, gleiches Spaltenformat            | unverändert                                             |
+| Ausgabe-Details                | feste Trennlinie, keine Leerzeilen                 | Trennlinie aus Kopfzeilenlänge, Leerzeilen um den Titel |
+| Kleidung                       | Spalte "Verfügbarkeit"                             | Spalte "Verfügbar", angepasste Spaltenbreiten           |
+| Veranstaltungen                | Ausgabe in Listen-Schreibweise (`Arrays.toString`) | echte Tabelle mit Spaltenköpfen                         |
+| Technischer Fehler (Buchungen) | zusätzlich `fehler.printStackTrace()`              | nur noch "Systemfehler: …", kein Stacktrace             |
+| Buchungen                      | Spalte "Gebühren", Breite 12                       | Spalte "Gebühr", Breite 6                               |
 
 Das fachliche Verhalten (Hinweis bei Ablehnung, Systemfehler bei technischem Problem, Rückgabewert)
 ist unverändert. Geändert wurden nur Details der Ausgabe. Bei Veranstaltungen war die alte Version ein
@@ -129,11 +129,11 @@ Datenbeschaffung wird durch Lambdas (`Callable`) ersetzt, die Konsolenausgabe wi
 Puffer umgeleitet und von dort geprüft. Die Aktion ist in allen drei Fällen der Aufruf von
 `ladeUndDruckeTabelle`.
 
-| Testfall | Ausgangslage                                                                  | Erwartetes Ergebnis                                                                                                |
-|---|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| `tabelleWirdAusgegebenWennDatenVorhanden` | Die Datenbeschaffung liefert eine Zeile (ID 1, Name Anna)                     | Rückgabe `true`; “Kopfzeile und Datenzeile stehen in der Ausgabe, es erscheint weder “Hinweis:” noch “Systemfehler:””                                                  |
-| `fachlicheAblehnungWirdAlsHinweisAusgegeben` | Die Datenbeschaffung wirft `GueltigkeitException` ("Keinen Tänzer gefunden.") | Rückgabe `false`; Ausgabe enthält "Hinweis: Keinen Tänzer gefunden.", aber weder "Systemfehler:" noch eine Tabelle |
-| `technischerFehlerWirdAlsSystemfehlerAusgegeben` | Die Datenbeschaffung wirft `DatenbankException`                               | Rückgabe `false`; Ausgabe enthält "Systemfehler: Fehler beim Laden", aber weder "Hinweis:" noch eine Tabelle       |
+| Testfall                                         | Ausgangslage                                                                  | Erwartetes Ergebnis                                                                                                   |
+|--------------------------------------------------|-------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| `tabelleWirdAusgegebenWennDatenVorhanden`        | Die Datenbeschaffung liefert eine Zeile (ID 1, Name Anna)                     | Rückgabe `true`; “Kopfzeile und Datenzeile stehen in der Ausgabe, es erscheint weder “Hinweis:” noch “Systemfehler:”” |
+| `fachlicheAblehnungWirdAlsHinweisAusgegeben`     | Die Datenbeschaffung wirft `GueltigkeitException` ("Keinen Tänzer gefunden.") | Rückgabe `false`; Ausgabe enthält "Hinweis: Keinen Tänzer gefunden.", aber weder "Systemfehler:" noch eine Tabelle    |
+| `technischerFehlerWirdAlsSystemfehlerAusgegeben` | Die Datenbeschaffung wirft `DatenbankException`                               | Rückgabe `false`; Ausgabe enthält "Systemfehler: Fehler beim Laden", aber weder "Hinweis:" noch eine Tabelle          |
 
 Die Tests liegen in `src/test/java/bedienung/HelferMenuTest.java`.
 
@@ -155,12 +155,12 @@ und `BuchungsService.erstelleBuchung`. Die Klasse `Veranstaltung` selbst enthiel
 - **Testbarkeit:** Das Datum wird als Parameter übergeben, die Regel ist mit festen Daten testbar.
 
 ## Vorher und Nachher
-| Stelle | Vorher | Nachher |
-|---|---|---|
-| `Veranstaltung` | enthält keine Fachregel | `MINDESTVORLAUF_WOCHEN = 1` und `istBuchbar(LocalDate heute)` |
-| `Veranstaltungsservice.buchbareVeranstaltungenPruefen` | `.filter(v -> !v.getDatum().isBefore(fruehestens))` mit eigenem `plusWeeks(1)` | `.filter(v -> v.istBuchbar(heute))` |
-| `Veranstaltungsservice.registriereVeranstaltung` | `if (v.getDatum().isBefore(LocalDate.now().plusWeeks(1)))` | `if (!v.istBuchbar(LocalDate.now()))` |
-| `BuchungsService.erstelleBuchung` | `if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1)))` | `if (!veranstaltung.istBuchbar(LocalDate.now()))` |
+| Stelle                                                 | Vorher                                                                         | Nachher                                                       |
+|--------------------------------------------------------|--------------------------------------------------------------------------------|---------------------------------------------------------------|
+| `Veranstaltung`                                        | enthält keine Fachregel                                                        | `MINDESTVORLAUF_WOCHEN = 1` und `istBuchbar(LocalDate heute)` |
+| `Veranstaltungsservice.buchbareVeranstaltungenPruefen` | `.filter(v -> !v.getDatum().isBefore(fruehestens))` mit eigenem `plusWeeks(1)` | `.filter(v -> v.istBuchbar(heute))`                           |
+| `Veranstaltungsservice.registriereVeranstaltung`       | `if (v.getDatum().isBefore(LocalDate.now().plusWeeks(1)))`                     | `if (!v.istBuchbar(LocalDate.now()))`                         |
+| `BuchungsService.erstelleBuchung`                      | `if (veranstaltung.getDatum().isBefore(LocalDate.now().plusWeeks(1)))`         | `if (!veranstaltung.istBuchbar(LocalDate.now()))`             |
 
 Neue Methode in `Veranstaltung`:
 ```java
@@ -182,15 +182,15 @@ public boolean istBuchbar(LocalDate heute) {
 Verhalten und Fehlermeldungen sind unverändert. Geändert wurde nur, wo die Regel steht.
 
 ## Absicherung durch Tests
-| Testfall | Ausgangslage | Erwartetes Ergebnis |
-|---|---|---|
-| `VeranstaltungTest.genauEineWocheEntferntIstBuchbar` | Veranstaltung liegt genau eine Woche nach heute (Grenzfall) | `istBuchbar` liefert `true` |
-| `VeranstaltungTest.einenTagZuKurzfristigIstNichtBuchbar` | Veranstaltung liegt einen Tag vor Ablauf der Woche (Grenzfall) | `istBuchbar` liefert `false` |
-| `VeranstaltungTest.weitInDerZukunftIstBuchbar` | Veranstaltung liegt ein Jahr in der Zukunft | `istBuchbar` liefert `true` |
-| `VeranstaltungTest.vergangeneVeranstaltungIstNichtBuchbar` | Veranstaltung lag gestern | `istBuchbar` liefert `false` |
-| `VeranstaltungsserviceTest.datumUnterEinerWocheWirdAbgelehnt` | Registrierung mit Datum in 6 Tagen | Ablehnung, Meldung nennt "1 Woche" |
-| `BuchungsServiceTest.zuKurzfristigeVeranstaltungWirdAbgelehnt` | Buchung für Veranstaltung in 3 Tagen | Ablehnung, keine neue Buchung |
-| `BuchungsServicePruefungTest.veranstaltungInGenauEinerWocheIstBuchbar` | Veranstaltung in genau 7 Tagen (Integrationstest) | Keine Ablehnung |
+| Testfall                                                               | Ausgangslage                                                   | Erwartetes Ergebnis                |
+|------------------------------------------------------------------------|----------------------------------------------------------------|------------------------------------|
+| `VeranstaltungTest.genauEineWocheEntferntIstBuchbar`                   | Veranstaltung liegt genau eine Woche nach heute (Grenzfall)    | `istBuchbar` liefert `true`        |
+| `VeranstaltungTest.einenTagZuKurzfristigIstNichtBuchbar`               | Veranstaltung liegt einen Tag vor Ablauf der Woche (Grenzfall) | `istBuchbar` liefert `false`       |
+| `VeranstaltungTest.weitInDerZukunftIstBuchbar`                         | Veranstaltung liegt ein Jahr in der Zukunft                    | `istBuchbar` liefert `true`        |
+| `VeranstaltungTest.vergangeneVeranstaltungIstNichtBuchbar`             | Veranstaltung lag gestern                                      | `istBuchbar` liefert `false`       |
+| `VeranstaltungsserviceTest.datumUnterEinerWocheWirdAbgelehnt`          | Registrierung mit Datum in 6 Tagen                             | Ablehnung, Meldung nennt "1 Woche" |
+| `BuchungsServiceTest.zuKurzfristigeVeranstaltungWirdAbgelehnt`         | Buchung für Veranstaltung in 3 Tagen                           | Ablehnung, keine neue Buchung      |
+| `BuchungsServicePruefungTest.veranstaltungInGenauEinerWocheIstBuchbar` | Veranstaltung in genau 7 Tagen (Integrationstest)              | Keine Ablehnung                    |
 
 Die Unit-Tests liegen in `src/test/java/modell/VeranstaltungTest.java`, die Service-Tests in
 `src/test/java/fachlogik/`.

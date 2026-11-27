@@ -37,11 +37,11 @@ Kostüm. Doppelbuchungen, zu kurzfristige Anmeldungen und bereits verliehene Kos
 
 **Anwendungsfälle und zentrale Fachregeln**
 
-| Anwendungsfall | Fachregeln |
-|---|---|
-| **1. Tänzer verwalten** (anzeigen, anlegen, löschen) | Vor- und Nachname dürfen nicht leer sein; Geschlecht `w` oder `m` (auch „Weiblich“/„Männlich“ wird akzeptiert); nur gültige deutsche IBAN (Prüfsumme via iban4j), IBAN wird ohne Leerzeichen gespeichert; ein Tänzer mit Buchung kann nicht gelöscht werden |
-| **2. Buchung erstellen** (Transaktion) | Veranstaltung muss mindestens **eine Woche** in der Zukunft liegen; ein Tänzer kann pro Veranstaltung nur **einmal** gebucht werden; Kostüm muss verfügbar sein und zum Geschlecht passen; Teammitglieder brauchen ein Gruppenkostüm; Gebühr **50,00 €** für Einzeltänzer, **0,00 €** für Teams. Kostümstatus ändern und Buchung einfügen erfolgen in **einer Transaktion** – scheitert ein Schritt, wird alles zurückgenommen |
-| **3. Kleidung und Veranstaltungen verwalten** | Kleidung: Beschreibung nicht leer, Größe `XS`–`XL`, Art `Std` (Standard) oder `Lat` (Latein), parametrisierte Suche nach passenden freien Kostümen, Verfügbarkeit ändern. Veranstaltungen: Titel max. 50 Zeichen, Datum mindestens 1 Woche und höchstens 2 Jahre in der Zukunft |
+| Anwendungsfall                                         | Fachregeln                                                                                                                                                                                                                                                                                                                                                                                                                      |
+|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **1. Tänzer verwalten** (anzeigen, anlegen, löschen)   | Vor- und Nachname dürfen nicht leer sein; Geschlecht `w` oder `m` (auch „Weiblich“/„Männlich“ wird akzeptiert); nur gültige deutsche IBAN (Prüfsumme via iban4j), IBAN wird ohne Leerzeichen gespeichert; ein Tänzer mit Buchung kann nicht gelöscht werden                                                                                                                                                                     |
+| **2. Buchung erstellen** (Transaktion)                 | Veranstaltung muss mindestens **eine Woche** in der Zukunft liegen; ein Tänzer kann pro Veranstaltung nur **einmal** gebucht werden; Kostüm muss verfügbar sein und zum Geschlecht passen; Teammitglieder brauchen ein Gruppenkostüm; Gebühr **50,00 €** für Einzeltänzer, **0,00 €** für Teams. Kostümstatus ändern und Buchung einfügen erfolgen in **einer Transaktion** – scheitert ein Schritt, wird alles zurückgenommen  |
+| **3. Kleidung und Veranstaltungen verwalten**          | Kleidung: Beschreibung nicht leer, Größe `XS`–`XL`, Art `Std` (Standard) oder `Lat` (Latein), parametrisierte Suche nach passenden freien Kostümen, Verfügbarkeit ändern. Veranstaltungen: Titel max. 50 Zeichen, Datum mindestens 1 Woche und höchstens 2 Jahre in der Zukunft                                                                                                                                                 |
 
 **Dauerhaft gespeicherte Daten:** Veranstaltungen, Tänzer, Kleidung, Buchungen (siehe [Datenmodell](docs/Datenmodell.md)).
 
@@ -54,12 +54,12 @@ bereits verliehenes Kostüm, nicht erreichbare Datenbank. Fachliche Ablehnungen 
 
 ## 2. Voraussetzungen
 
-| Werkzeug | Version | Hinweis |
-|---|---|---|
-| JDK | **25** | z. B. Eclipse Temurin 25 (`java -version` prüfen) |
-| Maven | 3.9 oder neuer | in IntelliJ bereits enthalten |
+| Werkzeug       | Version                    | Hinweis                                                      |
+|----------------|----------------------------|--------------------------------------------------------------|
+| JDK            | **25**                     | z. B. Eclipse Temurin 25 (`java -version` prüfen)            |
+| Maven          | 3.9 oder neuer             | in IntelliJ bereits enthalten                                |
 | IDE (optional) | IntelliJ IDEA oder Eclipse | Lombok-Plugin aktivieren / Annotation Processing einschalten |
-| Git | beliebig | zum Klonen |
+| Git            | beliebig                   | zum Klonen                                                   |
 
 Eine separate Datenbankinstallation ist **nicht** nötig – H2 wird als Maven-Abhängigkeit eingebunden.
 
@@ -141,14 +141,14 @@ Die Zuordnung jedes Tests zu Anwendungsfall, Ausgangslage, Aktion und erwartetem
 
 ## 6. Datenbank
 
-| Eigenschaft | Wert |
-|---|---|
-| System | **H2 Database Engine** (eingebettet, über JDBC) |
-| Version | **2.3.232** – einheitlich in `pom.xml` für Anwendung, lokale Tests und CI |
-| Anwendung | Datei-Datenbank `jdbc:h2:./data/testatdb;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1` → Datei `data/testatdb.mv.db` |
-| Tests / CI | In-Memory-Datenbank `jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1` |
-| Benutzer / Passwort | `sa` / `1234` (nur lokal) |
-| Konfiguration | `src/main/java/datenzugriff/DatabaseManager.java` |
+| Eigenschaft         | Wert                                                                                                       |
+|---------------------|------------------------------------------------------------------------------------------------------------|
+| System              | **H2 Database Engine** (eingebettet, über JDBC)                                                            |
+| Version             | **2.3.232** – einheitlich in `pom.xml` für Anwendung, lokale Tests und CI                                  |
+| Anwendung           | Datei-Datenbank `jdbc:h2:./data/testatdb;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1` → Datei `data/testatdb.mv.db` |
+| Tests / CI          | In-Memory-Datenbank `jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1`                                                 |
+| Benutzer / Passwort | `sa` / `1234` (nur lokal)                                                                                  |
+| Konfiguration       | `src/main/java/datenzugriff/DatabaseManager.java`                                                          |
 
 **Begründung für H2:** keine Server- oder Containereinrichtung nötig, das Projekt läuft auf jedem Rechner und in
 GitHub Actions allein über die Maven-Abhängigkeit. Mit `AUTO_SERVER=TRUE` kann die Datei parallel z. B. in der
@@ -156,11 +156,11 @@ IntelliJ-Datenbankansicht geöffnet werden.
 
 **SQL-Skripte und Ausführungsreihenfolge**
 
-| Reihenfolge | Skript | Zweck |
-|---|---|---|
-| 1 | `src/main/resources/schema.sql` | Tabellen `Veranstaltungen`, `Taenzer`, `Kleidung`, `Buchungen` mit Primärschlüsseln, 3 Fremdschlüsseln und `UNIQUE (VAT_ID, Taenzer_ID)` |
-| 2a | `src/main/resources/demo-data.sql` | Startdaten der Anwendung (nur beim ersten Start) |
-| 2b | `src/test/resources/testdata.sql` | Testdaten (nur in Tests und CI) – mind. 5 Datensätze je Tabelle |
+| Reihenfolge | Skript                             | Zweck                                                                                                                                    |
+|-------------|------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| 1           | `src/main/resources/schema.sql`    | Tabellen `Veranstaltungen`, `Taenzer`, `Kleidung`, `Buchungen` mit Primärschlüsseln, 3 Fremdschlüsseln und `UNIQUE (VAT_ID, Taenzer_ID)` |
+| 2a          | `src/main/resources/demo-data.sql` | Startdaten der Anwendung (nur beim ersten Start)                                                                                         |
+| 2b          | `src/test/resources/testdata.sql`  | Testdaten (nur in Tests und CI) – mind. 5 Datensätze je Tabelle                                                                          |
 
 Test- und Anwendungsdaten sind getrennt. Datenbankdateien werden nicht mitgeliefert (`*.mv.db` und `data/`
 stehen in `.gitignore`); die Skripte reichen für den vollständigen Neuaufbau.
@@ -190,7 +190,7 @@ die Startdaten aus `demo-data.sql`. Die Schritte in dieser Reihenfolge ausführe
    Kostüm 6 ist anschließend nicht mehr verfügbar (prüfbar unter *Kleidungsverwaltung → Alle Kleidungsstücke anzeigen*).
 3. **Fehlerfall Doppelbuchung:** Veranstaltung `5`, Tänzer `3` (ist bereits gebucht) → Ablehnung.
 4. **Fehlerfall verliehenes Kostüm:** Veranstaltung `6`, Tänzer `4`, Kleidungsstück `5` (verliehen) → Ablehnung.
-5. **Grenzfall:** Veranstaltung `2` (Datum liegt in der Vergangenheit / weniger als eine Woche entfernt) → Ablehnung.
+5. **Grenzfall:** Veranstaltung `2` mit dem Datum 09.11.2026 (Datum liegt in der Vergangenheit) → Ablehnung.
 
 Der Rollback bei einem technischen Fehler im zweiten Schreibschritt lässt sich über die Konsole nicht gezielt
 auslösen; er wird automatisiert in `BuchungsServiceTest.fehlerBeimZweitenSchreibschrittMachtAllesRueckgaengig`
@@ -256,10 +256,10 @@ Datenbanken benötigt. Zusätzlich prüft `qodana_code_quality.yml` die Codequal
 
 ## 10. Weitere Dokumentation
 
-| Dokument | Inhalt |
-|---|---|
-| [docs/Anforderungszuordnung.md](docs/Anforderungszuordnung.md) | Zuordnung der Bewertungskriterien zu Funktionen und Tests; Testfälle je Anwendungsfall |
-| [docs/Datenmodell.md](docs/Datenmodell.md) | ER-Diagramm und Tabellenbeschreibung |
-| [docs/Messung.md](docs/Messung.md) | Reproduzierbare Laufzeitmessung von `erstelleBuchung` |
-| [docs/Refactoring.md](docs/Refactoring.md) | Zwei Refactorings mit Vorher-Nachher-Vergleich und absichernden Tests |
-| [docs/Quellen_und_KI.md](docs/Quellen_und_KI.md) | Verwendete Quellen und eingesetzte KI-Unterstützung |
+| Dokument                                                        | Inhalt                                                                                 |
+|-----------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| [docs/Anforderungszuordnung.md](docs/Anforderungszuordnung.md)  | Zuordnung der Bewertungskriterien zu Funktionen und Tests; Testfälle je Anwendungsfall |
+| [docs/Datenmodell.md](docs/Datenmodell.md)                      | ER-Diagramm und Tabellenbeschreibung                                                   |
+| [docs/Messung.md](docs/Messung.md)                              | Reproduzierbare Laufzeitmessung von `erstelleBuchung`                                  |
+| [docs/Refactoring.md](docs/Refactoring.md)                      | Zwei Refactorings mit Vorher-Nachher-Vergleich und absichernden Tests                  |
+| [docs/Quellen_und_KI.md](docs/Quellen_und_KI.md)                | Verwendete Quellen und eingesetzte KI-Unterstützung                                    |
