@@ -8,6 +8,8 @@ import modell.Kleidung;
 import exception.GueltigkeitException;
 import exception.DatenbankException;
 
+import java.util.OptionalInt;
+
 /**
  * Steuert die komplexe Konsoleneingabe und Menüführung für die Erstellung und Anzeige von Buchungen.
  */
@@ -76,20 +78,25 @@ public class BuchungsMenu {
         if (!veranstaltungsMenu.buchbareVeranstaltungenAusgeben()) {
             return;
         }
-        System.out.println("Bitte geben Sie das Veranstaltung-ID, zu welchem der Tänzer angemeldet werden soll, ein:");
-        buchung.setVatID(helferMenu.intEingeben());
-        if (!istEingabeGueltig(() -> buchungsService.pruefeBuchbareVeranstaltung(buchung.getVatID()))) {
+        OptionalInt vatId = helferMenu.frageIdBisGueltig(
+                "Bitte geben Sie das Veranstaltung-ID, zu welchem der Tänzer angemeldet werden soll, ein:",
+                buchungsService::pruefeBuchbareVeranstaltung);
+        if (vatId.isEmpty()) {
             return;
         }
+        buchung.setVatID(vatId.getAsInt());
+
         // Tänzer-ID speichern
         if (!taenzerMenu.taenzerListeAusgeben()) {
             return;
         }
-        System.out.println("Bitte geben sie das Tänzer-ID ein:");
-        buchung.setTaenzerID(helferMenu.intEingeben());
-        if (!istEingabeGueltig(() -> buchungsService.pruefeTaenzerExistiert(buchung.getTaenzerID()))) {
+        OptionalInt taenzerId = helferMenu.frageIdBisGueltig(
+                "Bitte geben Sie das Tänzer-ID ein:",
+                buchungsService::pruefeTaenzerExistiert);
+        if (taenzerId.isEmpty()) {
             return;
         }
+        buchung.setTaenzerID(taenzerId.getAsInt());
 
         // Ob Tänzer im Team bei der Veranstaltung ist oder nicht
         buchung.setTeilDesTeams(helferMenu.frageJaNein("Ist der Tänzer teil eines Teams?"));
@@ -106,17 +113,29 @@ public class BuchungsMenu {
             System.out.println("Systemfehler: " + e.getMessage());
             return;
         }
+
+        // Größe und Kleidungsart wählen; bei leerer Liste erneut wählen lassen
         filter.setGroesse(helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:", GROESSEN));
         filter.setKleidungsart(helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:", KLEIDUNGSARTEN));
+        while (!kleidungsMenu.parametrisierteKleidungListeAusgeben(filter)) {
+            if (!helferMenu.frageJaNein("Es wurde keine passende Kleidung gefunden. Andere Größe/Kleidungsart wählen?")) {
+                return;
+            }
+            filter.setGroesse(helferMenu.waehleAusListe("Bitte wählen Sie eine Größe aus:", GROESSEN));
+            filter.setKleidungsart(helferMenu.waehleAusListe("Bitte wählen Sie die Kleidungsart aus:", KLEIDUNGSARTEN));
+        }
 
-        if (!kleidungsMenu.parametrisierteKleidungListeAusgeben(filter)) {
+        // Kleidungs-ID, muss aus der Liste stammen
+        OptionalInt kleidId = helferMenu.frageIdBisGueltig(
+                "Bitte geben Sie das ID des Kleides, welches zu vermieten vergeben werden soll, ein:",
+                id -> buchungsService.pruefeKleidungInAuswahl(filter, id));
+        if (kleidId.isEmpty()) {
             return;
         }
-        System.out.println("Bitte geben Sie das ID des Kleides, welches zu vermieten vergeben werden soll, ein:");
-        buchung.setKleidID(helferMenu.intEingeben());
+        buchung.setKleidID(kleidId.getAsInt());
 
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
-                () -> buchungsService.erstelleBuchung(buchung));
+                () -> buchungsService.erstelleBuchungAusAuswahl(buchung, filter));
     }
 
     /**
@@ -126,18 +145,5 @@ public class BuchungsMenu {
         helferMenu.ladeUndDruckeTabelle("Folgende Buchungen sind in der Datenbank registriert:",
                 "%-10s | %-6s | %-9s | %-11s | %-14s | %-6s%n", new Object[]{"Buchung_ID", "Vat_ID", "Tänzer_ID", "Kleid_ID",
                         "Teil des Teams", "Gebühr"}, buchungsService::buchungenListePruefen);
-    }
-
-    /** Führt eine Prüfung aus und gibt bei einem Fehler eine Meldung aus. Liefert true, wenn die Eingabe gültig ist. */
-    private boolean istEingabeGueltig(Runnable pruefung) {
-        try {
-            pruefung.run();
-            return true;
-        } catch (GueltigkeitException e) {
-            System.out.println("Fehler: " + e.getMessage());
-        } catch (DatenbankException e) {
-            System.out.println("Systemfehler: " + e.getMessage());
-        }
-        return false;
     }
 }

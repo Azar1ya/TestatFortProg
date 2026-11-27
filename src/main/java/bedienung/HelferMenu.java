@@ -1,5 +1,6 @@
 package bedienung;
 
+import exception.DatenbankException;
 import modell.TabellenFormatierbar;
 
 import exception.GueltigkeitException;
@@ -11,10 +12,12 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
+import java.util.OptionalInt;
 import java.util.Scanner;
 import java.util.InputMismatchException;
 import java.util.concurrent.Callable;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 /**
  * Stellt zentrale Hilfsmethoden für die Konsoleneingabe und -ausgabe bereit.
@@ -211,5 +214,40 @@ public class HelferMenu {
         else {
             System.out.println("Die Eingaben wurden nicht gespeichert.");
         }
+    }
+
+    /**
+     * Fragt wiederholt nach einer ID, bis die Prüfung ohne Fehler durchläuft.
+     * Der Nutzer kann mit 0 abbrechen.
+     *
+     * @param aufforderung Text, der dem Nutzer vor der Eingabe angezeigt wird
+     * @param pruefung     Prüfung der eingegebenen ID; wirft bei ungültiger ID eine Exception,
+     *                     die von {@code istEingabeGueltig} behandelt wird
+     * @return die gültige ID oder ein leeres {@link OptionalInt}, wenn der Nutzer abgebrochen hat
+     */
+    public OptionalInt frageIdBisGueltig(String aufforderung, IntConsumer pruefung) {
+        while (true) {
+            System.out.println(aufforderung + " (0 = Abbrechen)");
+            int id = intEingeben();
+            if (id == 0) {
+                return OptionalInt.empty();
+            }
+            if (istEingabeGueltig(() -> pruefung.accept(id))) {
+                return OptionalInt.of(id);
+            }
+        }
+    }
+
+    /** Führt eine Prüfung aus und gibt bei einem Fehler eine Meldung aus. Liefert true, wenn die Eingabe gültig ist. */
+    public boolean istEingabeGueltig(Runnable pruefung) {
+        try {
+            pruefung.run();
+            return true;
+        } catch (GueltigkeitException e) {
+            System.out.println("Fehler: " + e.getMessage());
+        } catch (DatenbankException e) {
+            System.out.println("Systemfehler: " + e.getMessage());
+        }
+        return false;
     }
 }
