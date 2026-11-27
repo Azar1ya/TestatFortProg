@@ -32,8 +32,8 @@ erDiagram
     }
     BUCHUNGEN {
         int Buchung_ID PK
-        int VAT_ID FK
-        int Taenzer_ID FK
+        int VAT_ID FK "UNIQUE zusammen mit Taenzer_ID"
+        int Taenzer_ID FK "UNIQUE zusammen mit VAT_ID"
         int Kleid_ID FK
         boolean TeilDesTeams
         decimal Gebuehr
@@ -42,12 +42,12 @@ erDiagram
 
 ## Beschreibung
 
-| Tabelle | Bedeutung | Besonderheiten |
-|---|---|---|
-| `Veranstaltungen` | Tanzveranstaltungen mit Datum | Eintrag 1 "Ohne Veranstaltung" (Datum 9999-12-31) steht für eine Leihe ohne Termin |
-| `Taenzer` | Personen, die Kostüme ausleihen | `Geschlecht` ist `w` oder `m`; IBAN ohne Leerzeichen |
-| `Kleidung` | Kostümbestand | `Verfuegbarkeit` ist standardmäßig `true`; `Kleidungsart` ist `Std` oder `Lat`; `Gruppenkostuem` kennzeichnet Teamkostüme |
-| `Buchungen` | Anmeldung eines Tänzers zu einer Veranstaltung mit einem Kostüm | Fremdschlüssel auf alle drei anderen Tabellen; `UNIQUE (VAT_ID, Taenzer_ID)` verhindert Doppelbuchungen; Gebühr 0.00 für Teams, 50.00 für Einzeltänzer |
+| Tabelle             | Bedeutung                                                       | Besonderheiten                                                                                                                                          |
+|---------------------|-----------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `Veranstaltungen`   | Tanzveranstaltungen mit Datum                                   | Eintrag 1 "Ohne Veranstaltung" (Datum 9999-12-31) steht für eine Leihe ohne Termin (kann aber wie die andere Veranstaltungen nur einmal gebucht werden) |
+| `Taenzer`           | Personen, die Kostüme ausleihen                                 | `Geschlecht` ist `w` oder `m`; IBAN ohne Leerzeichen                                                                                                    |
+| `Kleidung`          | Kostümbestand                                                   | `Verfuegbarkeit` ist standardmäßig `true`; `Kleidungsart` ist `Std` oder `Lat`; `Gruppenkostuem` kennzeichnet Teamkostüme                               |
+| `Buchungen`         | Anmeldung eines Tänzers zu einer Veranstaltung mit einem Kostüm | Fremdschlüssel auf alle drei anderen Tabellen; `UNIQUE (VAT_ID, Taenzer_ID)` verhindert Doppelbuchungen; Gebühr 0.00 für Teams, 50.00 für Einzeltänzer  |
 
 Die Fremdschlüssel sorgen dafür, dass ein Tänzer, eine Veranstaltung oder ein Kostüm mit bestehender Buchung
 nicht gelöscht werden kann. Das wird durch `SchemaTest` und `TaenzerServiceIntegrationTest` nachgewiesen.
