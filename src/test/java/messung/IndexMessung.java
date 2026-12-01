@@ -1,4 +1,4 @@
-package UebungDatenbankabfrageanalysieren;
+package messung;
 
 import datenzugriff.KleidungDAO;
 import modell.Kleidung;
