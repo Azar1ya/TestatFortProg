@@ -50,6 +50,38 @@ bereits verliehenes Kostüm, nicht erreichbare Datenbank. Fachliche Ablehnungen 
 „Hinweis“/„Fehler“ (`GueltigkeitException` und Unterklassen), technische Fehler als „Systemfehler“
 (`DatenbankException`).
 
+**Arbeitsaufteilung**
+
+| Dateiname/Package-Bezeichnung                             | Marharyta Dmytruk | Rada Archangelski | Zusammen |
+|-----------------------------------------------------------|-------------------|-------------------|----------|
+| [Anforderungszuordnung.md](docs/Anforderungszuordnung.md) | x                 |                   |          |
+| [Datenmodell.md](docs/Datenmodell.md)                     | x                 |                   |          |
+| [Messung.md](docs/Messung.md)                             | x                 |                   |          |
+| [Quellen_und_KI.md](docs/Quellen_und_KI.md)               | x                 |                   |          |
+| [Refactoring.md](docs/Refactoring.md)                     |                   | x                 |          |
+| [README.md](README.md)                                    | x                 |                   |          |
+| [datenzugriff (Test)](src/test/java/datenzugriff)         | x                 |                   |          |
+| [fachlogik (Test)](src/test/java/fachlogik)               | x                 |                   |          |
+| [messung (Test)](src/test/java/messung)                   | x                 |                   |          |
+| [testhilfe (Test)](src/test/java/testhilfe)               | x                 |                   |          |
+| [bedienung (Test)](src/test/java/bedienung)               |                   | x                 |          |
+| [modell (Test)](src/test/java/modell)                     |                   | x                 |          |
+| [resources (Test)](src/test/resources)                    | x                 |                   |          |
+| [bedienung](src/main/java/bedienung)                      |                   | x                 |          |
+| [datenzugriff](src/main/java/datenzugriff)                |                   | x                 |          |
+| [fachlogik](src/main/java/fachlogik)                      |                   | x                 |          |
+| [modell](src/main/java/modell)                            |                   | x                 |          |
+| [example (Main)](src/main/java/org/example)               |                   | x                 |          |
+| [exception](src/main/java/exception)                      |                   |                   | x        |
+| [resources](src/main/resources)                           |                   |                   | x        |
+| [.gitignore](.gitignore)                                  |                   |                   | x        |
+| [pom.xml](pom.xml)                                        |                   |                   | x        |
+| [qodana.yaml](qodana.yaml)                                | x                 |                   |          |
+
+*Hinweis: Die oben stehende Aufteilung bildet die Hauptverantwortlichkeiten der einzelnen Projektbereiche ab. 
+Im Zuge der gemeinsamen Integration, Fehlersuche (Debugging) und Code-Überarbeitung wurden teilweise 
+auch kleinere Anpassungen an den Komponenten der jeweiligen Projektpartnerin vorgenommen.*
+
 ---
 
 ## 2. Voraussetzungen
