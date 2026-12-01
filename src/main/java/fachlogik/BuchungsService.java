@@ -177,6 +177,7 @@ public class BuchungsService {
             }
             Kleidung filter = new Kleidung();
             filter.setGeschlecht(taenzer.getGeschlecht());
+            filter.setGruppenKostuem(buchung.isTeilDesTeams());
             return filter;
         } catch (SQLException fehler) {
             throw new DatenbankException("Fehler beim Laden des Tänzers.", fehler);

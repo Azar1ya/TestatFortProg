@@ -28,6 +28,10 @@ public class Veranstaltung implements TabellenFormatierbar {
     private String vatName;
     private LocalDate datum;
 
+    public String toString(){
+        return "\nVeranstaltungsname: " + vatName + "\nDatum: " + datum;
+    }
+
     public static final int MINDESTVORLAUF_WOCHEN = 1;
 
     // Ohne ID

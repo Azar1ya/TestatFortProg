@@ -134,6 +134,8 @@ public class BuchungsMenu {
         }
         buchung.setKleidID(kleidId.getAsInt());
 
+        System.out.println("Sie erfassen folgende Buchung:" + buchung);
+
         helferMenu.datenSpeichern(helferMenu.frageJaNein("Wollen Sie die Eingaben wirklich speichern?"),
                 () -> buchungsService.erstelleBuchungAusAuswahl(buchung, filter));
     }

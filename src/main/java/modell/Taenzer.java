@@ -24,6 +24,11 @@ public class Taenzer implements TabellenFormatierbar{
     private String geschlecht;
     private String iban;
 
+    public String toString() {
+        return "\nVorname: " + vorname + "\nNachname: " + nachname +
+                "\nGeschlecht: " + geschlecht + "\nIBAN: " + iban;
+    }
+
     // Ohne ID
     public Taenzer(String vorname, String nachname, String geschlecht, String iban) {
         this.vorname = vorname;
