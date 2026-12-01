@@ -27,6 +27,12 @@ public class Buchung implements TabellenFormatierbar{
     private boolean teilDesTeams;
     private BigDecimal gebuehr;
 
+    public String toString() {
+        return "\nVeranstaltungs-ID: " + vatID + "\nTänzer-ID: " + taenzerID +
+                "\nKleid-ID: " + kleidID + "\nDer Tänzer ist Teil eines Teams: " + teilDesTeams
+                +"\nAnfallende Ausleihgebühren: " + gebuehr;
+    }
+
     public Buchung(int vatID, int taenzerID, int kleidID) {
         this.vatID = vatID;
         this.taenzerID = taenzerID;
